@@ -3035,11 +3035,11 @@ const P={home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',chart
  stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',sliders:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',pie:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 2.6A9 9 0 0 1 21.4 9H15z"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',left:'<path d="m15 6-6 6 6 6"/>',right:'<path d="m9 6 6 6-6 6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',
- backspace:'<path d="M21 5H9l-6 7 6 7h12z"/><path d="m12 9 6 6M18 9l-6 6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
+ backspace:'<path d="M21 5H9l-6 7 6 7h12z"/><path d="m12 9 6 6M18 9l-6 6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',palette:'<path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>'};
 const svg=(n,w=1.9)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||P.dot}</svg>`;
 const ic=n=>`<span class="ico2">${svg(n)}</span>`;
 window.V2IC=ic;
-const E={'💳':'card','🎯':'target','📈':'trend','🏦':'bank','🔁':'repeat','⚠':'alert','🎉':'sparkles','✅':'checkc','⚖':'scale','👋':'hand','🏷':'tag','⏰':'clock','📊':'chart','🧾':'receipt','📥':'download',
+const E={'💳':'card','🎯':'target','📈':'trend','🏦':'bank','🔁':'repeat','⚠':'alert','🎉':'sparkles','✅':'checkc','⚖':'scale','👋':'hand','🏷':'tag','⏰':'clock','🎨':'palette','📊':'chart','🧾':'receipt','📥':'download',
  '✨':'sparkles','🐷':'piggy','💸':'coins','🧩':'puzzle','🔗':'link','🔔':'bell','📅':'calendar','🟥':'square','💜':'heart','💙':'heart','🧡':'heart','💛':'heart','❤':'heart','🖤':'heart','💚':'heart','🛒':'cart',
  '🔓':'unlock','🔒':'lock','💰':'coins','📉':'trenddown','🌱':'leaf','☀':'sun','🌙':'moon','🌗':'moon','🌤':'sun','🧪':'flask','🗂':'folder','📂':'folder','👆':'hand','🧭':'compass','🔎':'search','📡':'signal','⭐':'star',
  '✈':'plane','💎':'gem','👛':'wallet','💼':'briefcase','⚙':'settings','👏':'hand','🔥':'fire','🧯':'alert','✍':'pencil','📏':'ruler','➡':'arrowr','🟢':'dot','🔴':'dot','🗓':'calendar','⏹':'stop','👁':'eye','📋':'clipboard','🚀':'rocket','↩':'undo','⏰':'clock','⌛':'clock','⏳':'clock','⏱':'clock','⏸':'stop','⏯':'stop'};
@@ -3551,6 +3551,19 @@ html:not(.tema-roxo) .tema-seg{background:transparent;padding:0;gap:6px}html:not
 .v2est button.on{border-color:var(--ink)}
 .v2est .sw3{display:flex;gap:4px;margin-bottom:8px}.v2est .sw3 i{width:22px;height:22px;border-radius:50%;display:block}
 .v2est b{display:block;font-size:14px}.v2est small{display:block;font-size:12px;color:var(--muted)}
+html:not(.tema-roxo) .ctag.pri,html:not(.tema-roxo) .nv-tag,html:not(.tema-roxo) body.priv #privBtn,html:not(.tema-roxo) .catlist button.on,html:not(.tema-roxo) .selbtns button.pri,html:not(.tema-roxo) .sel.on,html:not(.tema-roxo) .mini.on{color:var(--on-accent)!important}
+:root[data-theme=dark]:not(.tema-roxo) .seg button.on.d,
+:root[data-theme=dark]:not(.tema-roxo) .seg button.on.r,
+:root[data-theme=dark]:not(.tema-roxo) .chk.on,
+:root[data-theme=dark]:not(.tema-roxo) .v2atr .ic{color:#191826!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not(.tema-roxo) .seg button.on.d,
+:root:not([data-theme=light]):not(.tema-roxo) .seg button.on.r,
+:root:not([data-theme=light]):not(.tema-roxo) .chk.on,
+:root:not([data-theme=light]):not(.tema-roxo) .v2atr .ic{color:#191826!important}}
+html:not(.tema-roxo) .cal-e.n3{background:#2fa872;color:#fff}html:not(.tema-roxo) .cal-s.n3{background:#d9534a;color:#fff}
+html:not(.tema-roxo) .cal-e.n3{background:#1f8f5f;color:#fff}html:not(.tema-roxo) .cal-s.n3{background:#d0473d;color:#fff}
+.cal-e.n3{background:#1f8f5f!important;color:#fff}.cal-s.n3{background:#d0473d!important;color:#fff}
+:root[data-theme=dark] .chk.on{color:#111!important}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .chk.on{color:#111!important}}
 </style>
 <script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
