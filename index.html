@@ -2,7 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<style>html,body,button,a,input,select,textarea,label,[data-t],.tab{touch-action:manipulation}input,select,textarea{font-size:max(16px,1em)}</style>
 <title>Meu Dinheiro</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1376,6 +1377,7 @@ IMP.ler=memo=>{const m=String(memo||'').trim(),n=IMP.norm(m);let op='',quem=m;
 // sugestão de categoria: regras aprendidas > palavras-chave > nada
 IMP.card=dest=>dest&&String(dest).startsWith('card:')?cartaoById(String(dest).slice(5)):null;
 IMP.parcela=memo=>{const s=String(memo||'');const m=s.match(/parcela\s*(\d{1,3})\s*(?:\/|de)\s*(\d{1,3})/i)||s.match(/\s(\d{1,2})\s*\/\s*(\d{1,2})\s*$/);return m&&+m[1]>=1&&+m[2]>1&&+m[2]>=+m[1]?{p:+m[1],t:+m[2]}:null};
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='impAnt')IMP.ant=e.target.checked});
 IMP.semParcela=s=>String(s||'').replace(/\s*-?\s*parcela\s*\d{1,3}\s*(?:\/|de)\s*\d{1,3}/i,'').replace(/\s\d{1,2}\s*\/\s*\d{1,2}\s*$/,'').trim();
 IMP.opcoes=sel=>{const cs=contasComSaldo().filter(c=>!ehMeta(c)),ks=cartoes();return `<optgroup label="Contas">${cs.map(c=>`<option value="${esc(c)}" ${c===sel?'selected':''}>🏦 ${esc(c)}</option>`).join('')}</optgroup>${ks.length?`<optgroup label="Cartões de crédito">${ks.map(k=>`<option value="card:${k.id}" ${'card:'+k.id===sel?'selected':''}>💳 ${esc(k.nome)}</option>`).join('')}</optgroup>`:''}`};
 IMP.KW=[[/MULTA|\bIOF\b|JUROS|ENCARGO|ANUIDADE|TARIFA/,['Taxas','Juros','Encargos']],[/IFD\*|IFOOD|RAPPI|ZE DELIVERY|LANCHE|PADARIA|PANIFIC|BURGER|PIZZ|RESTAUR|SUSHI/,['Lanches','Alimentação','Delivery','Restaurante']],[/UBER|99 ?APP|99POP|CABIFY|INDRIVE/,['Uber','Transporte']],[/POSTO|SHELL|IPIRANGA|PETROBRAS|COMBUST/,['Combustível','Gasolina','Transporte']],
@@ -1454,7 +1456,7 @@ IMP.revisar=(p,conta,arq)=>{
     const porDia={};vis.forEach(it=>(porDia[it.d]=porDia[it.d]||[]).push(it));
     const sApp=efeitoApp(),dif=p.saldo!=null&&!IMP.card(conta)?Math.round((p.saldo-sApp)*100)/100:null;
     return `<div class="sheet"><h3>📥 Importar extrato</h3><div class="s">${esc(arq)}${p.banco?' · '+esc(IMP.titulo(p.banco)):''} · ${p.ls.length} movimentações de ${fmtD(p.ls[0].d)} a ${fmtD(p.ls[p.ls.length-1].d)}</div>
-      <label>Conta ou cartão deste extrato</label><select id="impConta">${IMP.opcoes(conta)}</select>${p.cartao?`<div class="s imp-dica">💳 Este arquivo parece ser de <b>cartão de crédito</b>. Escolha o cartão acima. Compras parceladas: toque no item e informe a parcela atual e o total, que o app lança as parcelas futuras.</div>`:''}
+      <label>Conta ou cartão deste extrato</label><select id="impConta">${IMP.opcoes(conta)}</select>${p.cartao?`<div class="s imp-dica">💳 Este arquivo parece ser de <b>cartão de crédito</b>. Escolha o cartão acima. Compras parceladas são reconhecidas pela descrição (ex.: Parcela 3/7); se alguma não for, toque no item e informe a parcela atual e o total. O app lança as parcelas futuras.<label class="chkline" style="margin-top:6px"><input type="checkbox" id="impAnt" ${IMP.ant!==false?'checked':''}> Lançar também as parcelas anteriores, como já pagas</label></div>`:''}
       <div class="imp-res"><button data-f="todos" class="${filtro==='todos'?'on':''}"><b>${its.length}</b>todos</button><button data-f="novo" class="${filtro==='novo'?'on':''}"><b>${cnt('novo')}</b>novos</button><button data-f="lanc" class="${filtro==='lanc'?'on':''}"><b>${cnt('dup')+cnt('imp')+cnt('anula')}</b>já lançados</button><button data-f="rev" class="${filtro==='rev'?'on':''}"><b>${its.filter(it=>it.st==='talvez'||(it.st==='novo'&&!it.cat&&it.tipo!=='t')).length}</b>conferir</button></div>
       <div class="s" style="margin:4px 2px 8px">Toque num item para editar. Marque ✓ o que deve entrar no app.${modoG?'':' <a href="#" data-g="1">🔗 Juntar itens</a>'}</div>
       ${modoG?`<div class="imp-gbar">Toque nos itens que formam uma só operação. <b>${modoG.size} selecionados</b> · líquido ${brl(its.filter(it=>modoG.has(it.k)).reduce((s,x)=>s+x.v,0))}<div class="actions" style="margin-top:8px"><button class="btn sec2" data-g="x">Cancelar</button><button class="btn" data-g="ok" ${modoG.size<2?'disabled':''}>Juntar</button></div></div>`:''}
@@ -1516,7 +1518,7 @@ IMP.editar=(it,its,conta,feito,trocar)=>{
     if(k&&tipo==='t'){tipo=it.v<0?'d':'r';ov.querySelectorAll('[data-tp]').forEach(x=>x.classList.toggle('on',x.dataset.tp===tipo));$('#eCatW').style.display='';$('#eTrW').style.display='none'}
     $('#eParW').style.display=$('#ePar').checked?'':'none';
     if(k&&$('#ePar').checked){const pa=Math.max(1,+$('#eParc').value||1),to=Math.max(pa,+$('#eTot').value||pa),f0=faturaDe(k,$('#eData').value||it.d),rest=to-pa;
-      $('#eParInfo').innerHTML=`A parcela ${pa} entra na fatura de <b>${mesNome(f0)}</b>${rest?` e o app lança mais <b>${rest}</b> parcela${rest>1?'s':''} futura${rest>1?'s':''}, até ${mesNome(ymAdd(f0,rest))}`:''}. Total da compra: ${brl(it.valor*to)}.`}};
+      $('#eParInfo').innerHTML=`A parcela ${pa} entra na fatura de <b>${mesNome(f0)}</b>${rest?` e o app lança mais <b>${rest}</b> parcela${rest>1?'s':''} futura${rest>1?'s':''}, até ${mesNome(ymAdd(f0,rest))}`:''}.${pa>1&&IMP.ant!==false?` ${pa===2?'A parcela 1 entra':`As parcelas 1 a ${pa-1} entram`} nas faturas anteriores, como já paga${pa>2?'s':''}.`:''} Total da compra: ${brl(it.valor*to)}.`}};
   upCard();['#eOnde','#ePar','#eParc','#eTot','#eData'].forEach(s=>{$(s).addEventListener('input',upCard);$(s).addEventListener('change',upCard)});
   ov.onclick=e=>{const tp=e.target.closest('[data-tp]');if(tp){tipo=tp.dataset.tp;ov.querySelectorAll('[data-tp]').forEach(x=>x.classList.toggle('on',x===tp));$('#eCatW').style.display=tipo==='t'?'none':'';$('#eTrW').style.display=tipo==='t'?'':'none';if(tipo==='t'&&it.v>0){$('#ePara').value=conta}return}
     const c=e.target.closest('[data-cat]');if(c){$('#eCat').value=c.dataset.cat;return}
@@ -1539,7 +1541,9 @@ IMP.salvar=async(sel,conta)=>{
     if(it.match){for(const t of it.match){const {id,...resto}=t;const nt={...resto,imp:ids};if(it.pagar&&t.status!=='pago'){nt.status='pago';nt.pagoEm=agora;antes.push(t);depois.push(nt)}await db.doc('tx/'+id).set(nt)}
       if(it.chave&&!it.grupo&&it.match.length===1&&it.match[0].cat&&!R[it.chave]&&it.tipo!=='t'){R[it.chave]={cat:it.match[0].cat};mudouR=true}continue}
     const cc=IMP.card(it.dest);
-    if(cc){const f0=faturaDe(cc,it.d),ini=it.parc||1,fim=it.parc?it.tot:1,g=it.parc?'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5):null;
+    if(cc){let f0=faturaDe(cc,it.d),ini=it.parc||1,fim=it.parc?it.tot:1,g=it.parc?'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5):null;
+      if(it.parc&&ini>1&&IMP.ant!==false){const ex=TX.filter(t=>t.cartao===cc.id&&t.tot===it.tot&&t.parc<ini&&Math.abs(t.valor-it.valor)<.02&&t.fatura===ymAdd(f0,t.parc-ini));const gx=(ex.find(t=>t.grupo)||{}).grupo;if(gx)g=gx;
+        for(let i=1;i<ini;i++){if(ex.some(t=>t.parc===i))continue;const fat=ymAdd(f0,i-ini);await db.collection('tx').doc().set({d:vencDe(cc,fat),dc:it.d,fatura:fat,cartao:cc.id,desc:it.desc,cat:it.cat,conta:cc.nome,tipo:it.tipo==='r'?'r':'d',valor:Math.round(it.valor*100)/100,status:'pago',pagoEm:agora,criado:agora,tags:[],fixa:false,parc:i,tot:it.tot,grupo:g})}}
       for(let i=ini;i<=fim;i++){const fat=ymAdd(f0,i-ini),tc={d:vencDe(cc,fat),dc:it.d,fatura:fat,cartao:cc.id,desc:it.desc,cat:it.cat,conta:cc.nome,tipo:it.tipo==='r'?'r':'d',valor:Math.round(it.valor*100)/100,status:'pendente',criado:agora,tags:[],fixa:false,parc:it.parc?i:null,tot:it.parc?it.tot:null,grupo:g,...(i===ini?{imp:ids}:{})};
         await db.collection('tx').doc().set(tc);novos.push(tc)}
       if(it.chave&&(it.lembrar||!R[it.chave])&&it.lembrar!==false){R[it.chave]={cat:it.cat,...(it.lembrar?{desc:it.desc}:{})};mudouR=true}
@@ -2714,6 +2718,8 @@ async function estenderFixas(){
 }
 // ---------- novidades por versão
 const NOVIDADES=[
+  {v:'2.1.1',data:'25/12/2026',itens:[
+    ['💳','<b>Fatura do cartão</b>: ao importar uma compra parcelada (ex.: parcela 3 de 7), o app agora lança também as parcelas que já passaram, como pagas, além das futuras. Dá para desligar na tela de importação.']]},
   {v:'2.1.0',data:'25/12/2026',itens:[
     ['✨','<b>Visual novo</b>: cartões em blocos, fundo areia, botões pretos e destaque verde-limão, com fonte nova e um modo escuro todo repensado.'],
     ['🎨','<b>Escolha o estilo</b>: em Ajustes → Estilo do app dá para voltar ao visual clássico roxo da 2.0, se preferir.']]},
@@ -2830,7 +2836,7 @@ function checarNovidades(){
   setTimeout(()=>abrirNovidades(vista||NOVIDADES[1]?.v),600);
 }
 // ---------- sobre
-const APP_VER='2.1.0',APP_VERSAO=APP_VER;{const vt=document.getElementById('verTag');if(vt)vt.textContent='v'+APP_VER;document.querySelectorAll('.vtxt').forEach(x=>x.textContent=APP_VERSAO)}
+const APP_VER='2.1.1',APP_VERSAO=APP_VER;{const vt=document.getElementById('verTag');if(vt)vt.textContent='v'+APP_VER;document.querySelectorAll('.vtxt').forEach(x=>x.textContent=APP_VERSAO)}
 function abrirSobre(){Testers.atualizar();
   document.querySelectorAll('.ov.sobre-ov').forEach(x=>x.remove());
   const ov=document.createElement('div');ov.className='ov ov2 open sobre-ov';
