@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<style>html,body,button,a,input,select,textarea,label,[data-t],.tab{touch-action:manipulation}input,select,textarea{font-size:max(16px,1em)}.ov{overscroll-behavior:contain}.sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}html:has(.ov.open),html:has(.ov.open) body{overflow:hidden}</style>
+<style>html,body,button,a,input,select,textarea,label,[data-t],.tab{touch-action:manipulation}input,select,textarea{font-size:max(16px,1em)}.imp-memo{font-size:11.5px;color:var(--muted);line-height:1.3;margin-top:1px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}.ov{overscroll-behavior:contain}.sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}html:has(.ov.open),html:has(.ov.open) body{overflow:hidden}</style>
 <title>Meu Dinheiro</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1385,6 +1385,12 @@ IMP.catUp=()=>{const i=document.getElementById('eCat'),w=document.getElementById
   const n=document.getElementById('eCatNova');if(n){n.style.display=v&&!exato?'':'none';n.textContent=parc?'Toque numa categoria abaixo. Se nenhuma servir, Ok cria “'+v+'” como nova.':'✓ Nova categoria “'+v+'”. Toque em Ok para usar neste item.'}
   if(!v&&!w.querySelector('[data-cat].on')&&i.value==='')w.querySelectorAll('[data-cat]').forEach(x=>x.classList.remove('on'))};
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='eCat')IMP.catUp()});
+IMP.nomeCartao=(cc,r,memo)=>{if(!cc)return r;const s=IMP.semParcela(memo).replace(/\s+/g,' ').trim();if(!(/\*/.test(s)||/^ifood/i.test(s)||/^Compra no débito/i.test(r.nome)||/·\s*$/.test(r.nome)))return r;
+  const tt=x=>x.toLowerCase().replace(/(^|[\s\-\/.])([a-zà-ú])/g,(m,a,b)=>a+b.toUpperCase()).trim();let n;
+  if(/^ifood/i.test(s))n='iFood';else if(/uber/i.test(s))n='Uber';
+  else{const m=s.match(/^(.*?)\s*\*\s*(.+)$/);if(m){const p=m[1].trim(),q=m[2].trim();
+    if(!p||/^(mp|mercado ?pago|pag|pagseguro|pagbank|paygo|infpay|dl|pg|ebanx|ebn|sumup|stone|ton|picpay|ec|cielo|getnet|rede|pp|paypal)$/i.test(p))n=tt(q);else if(catKey(p)===catKey(q))n=tt(p);else n=tt(p)+' · '+tt(q)}else n=tt(s)}
+  return n?{...r,nome:n}:r};
 IMP.semParcela=s=>String(s||'').replace(/\s*-?\s*parcela\s*\d{1,3}\s*(?:\/|de)\s*\d{1,3}/i,'').replace(/\s\d{1,2}\s*\/\s*\d{1,2}\s*$/,'').trim();
 IMP.opcoes=sel=>{const cs=contasComSaldo().filter(c=>!ehMeta(c)),ks=cartoes();return `<optgroup label="Contas">${cs.map(c=>`<option value="${esc(c)}" ${c===sel?'selected':''}>🏦 ${esc(c)}</option>`).join('')}</optgroup>${ks.length?`<optgroup label="Cartões de crédito">${ks.map(k=>`<option value="card:${k.id}" ${'card:'+k.id===sel?'selected':''}>💳 ${esc(k.nome)}</option>`).join('')}</optgroup>`:''}`};
 IMP.KW=[[/MULTA|\bIOF\b|JUROS|ENCARGO|ANUIDADE|TARIFA/,['Taxas','Juros','Encargos']],[/IFD\*|IFOOD|RAPPI|ZE DELIVERY|LANCHE|PADARIA|PANIFIC|BURGER|PIZZ|RESTAUR|SUSHI/,['Lanches','Alimentação','Delivery','Restaurante']],[/UBER|99 ?APP|99POP|CABIFY|INDRIVE/,['Uber','Transporte']],[/POSTO|SHELL|IPIRANGA|PETROBRAS|COMBUST/,['Combustível','Gasolina','Transporte']],
@@ -1400,7 +1406,7 @@ IMP.sugerir=(it)=>{const R=CFG.regrasImp||{},r=R[it.chave];if(r){if(r.cat)it.cat
 IMP.analisar=(ls,conta)=>{
   const cc=IMP.card(conta);
   const res=contasComSaldo().find(c=>ehReserva(c)&&c!==conta)||'';
-  const its=ls.map((l,i)=>{const pc=cc?IMP.parcela(l.memo):null,r=IMP.ler(cc?'Compra no débito - '+IMP.semParcela(l.memo):l.memo);return {dest:conta,parc:pc?pc.p:null,tot:pc?pc.t:null,k:'i'+i,ls:[l],d:l.d,v:l.v,valor:Math.abs(l.v),tipo:l.v<0?'d':'r',desc:r.nome,nome:r.nome.replace(/^iFood · |^Boleto · /,''),quem:r.quem,op:r.op,chave:r.op==='rdb'?'rdb':(l.v<0?'-':'+')+r.quem.slice(0,40),inc:true,st:'novo',match:null,conta,destino:''}});
+  const its=ls.map((l,i)=>{const pc=cc?IMP.parcela(l.memo):null,r=IMP.nomeCartao(cc,IMP.ler(cc?'Compra no débito - '+IMP.semParcela(l.memo):l.memo),l.memo);return {dest:conta,parc:pc?pc.p:null,tot:pc?pc.t:null,k:'i'+i,ls:[l],d:l.d,v:l.v,valor:Math.abs(l.v),tipo:l.v<0?'d':'r',desc:r.nome,nome:r.nome.replace(/^iFood · |^Boleto · /,''),quem:r.quem,op:r.op,chave:r.op==='rdb'?'rdb':(l.v<0?'-':'+')+r.quem.slice(0,40),inc:true,st:'novo',match:null,conta,destino:''}});
   if(cc)its.forEach(it=>{const n=IMP.norm(it.ls[0].memo);
     if(it.v>0&&/^PAGAMENTO (RECEBIDO|EFETUADO|DA FATURA|DE FATURA)|^PAGTO/.test(n)){it.st='pagfat';it.inc=false;it.desc='Pagamento da fatura'}
     else if(/VALOR PENDENTE|SALDO (EM ATRASO|ANTERIOR|RESTANTE)|ENCERRAMENTO DE DIVIDA|SALDO DA FATURA ANTERIOR/.test(n)){it.st='saldoant';it.inc=false}
@@ -1470,7 +1476,7 @@ IMP.revisar=(p,conta,arq)=>{
       ${modoG?`<div class="imp-gbar">Toque nos itens que formam uma só operação. <b>${modoG.size} selecionados</b> · líquido ${brl(its.filter(it=>modoG.has(it.k)).reduce((s,x)=>s+x.v,0))}<div class="actions" style="margin-top:8px"><button class="btn sec2" data-g="x">Cancelar</button><button class="btn" data-g="ok" ${modoG.size<2?'disabled':''}>Juntar</button></div></div>`:''}
       ${Object.keys(porDia).sort().map(d=>`<div class="imp-dia">${fmtDia(d)}</div><div class="dlist">${porDia[d].map(it=>{const [st,cl]=IMP.ST[it.st];return `<div class="drow imp-row ${it.inc?'':'off'} ${modoG&&modoG.has(it.k)?'gsel':''}" data-it="${it.k}">
         ${modoG?'':`<label class="imp-ck" data-ck="${it.k}"><input type="checkbox" ${it.inc?'checked':''}></label>`}
-        <div style="flex:1;min-width:0"><div class="imp-t">${it.grupo?'🔗 ':it.tipo==='t'?'↔ ':''}${esc(it.desc)}</div>
+        <div style="flex:1;min-width:0"><div class="imp-t">${it.grupo?'🔗 ':it.tipo==='t'?'↔ ':''}${esc(it.desc)}</div>${(()=>{const o=it.ls.slice(0,3).map(l=>String(l.memo||'').trim()).filter(Boolean).join(' · ')+(it.ls.length>3?' …':'');return o&&catKey(IMP.semParcela(o))!==catKey(it.desc)?`<div class="imp-memo">${esc(o)}</div>`:''})()}
           ${it.st==='pagfat'||it.st==='saldoant'?`<div class="m">${it.st==='pagfat'?'Fica de fora: o pagamento já conta quando você paga a fatura no app':'Fica de fora: é o saldo da fatura anterior, não uma compra nova'}</div>`:it.match?'':`<div class="m">${IMP.card(it.dest)?`💳 ${esc(IMP.card(it.dest).nome)}${it.parc?` · <b>${it.parc}/${it.tot}</b>`:''} · `:it.dest!==conta&&it.tipo!=='t'?`🏦 ${esc(it.dest)} · `:''}${it.tipo==='t'?`${esc(it.conta||'?')} → ${esc(it.destino||'escolha a conta')}`:it.cat?esc(it.cat):'<span class="imp-warn">sem categoria</span>'}${it.aprendido?' · ✨':''}${it.grupo?` · ${it.ls.length} movimentações`:''}</div>`}
           ${it.match?`<div class="m imp-m">= ${it.match.map(t=>esc(t.desc)+' '+brl(t.valor)+' ('+t.d.slice(8)+'/'+t.d.slice(5,7)+')').join(' + ')}${it.pagar?' · será marcado como pago':''}</div>`:''}</div>
         <div style="text-align:right"><b class="${it.v<0?'neg':'pos'}">${it.v<0?'−':'+'}${brl(it.valor)}</b><div><span class="imp-st ${cl}">${st}</span></div></div></div>`}).join('')}</div>`).join('')||'<div class="card empty">Nada aqui.</div>'}
