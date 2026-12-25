@@ -750,7 +750,7 @@ function renderMes(v){
   VISIBLE=shown.filter(t=>t.status!=='pago'||state.filtro==='feitos');LATE=late;
   v.innerHTML=`
   <div class="monthbar"><button class="nav" data-mv="-1">‹</button><b>${monthLabel(k)}</b><button class="nav" data-mv="1">›</button></div>
-  ${!TX.length?`<div class="card welcome"><div class="k">Bem-vindo ao Meu Dinheiro 👋</div>
+  ${!TX.length&&(()=>{const cs=contas();return !cs.length||(cs.length===1&&cs[0]==='Conta principal'&&!(CFG.contasInfo||{})[cs[0]]&&!Object.values(CFG.saldos||{}).some(v=>+v))})()?`<div class="card welcome"><div class="k">Bem-vindo ao Meu Dinheiro 👋</div>
     <div class="s" style="font-size:14px;line-height:1.5">1. Na aba <b>Contas</b>, cadastre suas contas (banco, carteira, reserva…) com o saldo que cada uma tem hoje.<br>2. Toque no <b>+</b> para lançar receitas e despesas: única, parcelada ou fixa mensal.<br>3. Marque como pago ou recebido conforme acontece. O <b>Painel</b> e a <b>Previsão</b> se montam sozinhos.</div>
     <div class="actions"><button class="btn" data-t="contas">Cadastrar contas</button></div></div>`:''}
   <div class="grid">
