@@ -3362,7 +3362,7 @@ if(window.MD_LOCAL)TOUR.push({tag:'SEUS DADOS',t:'Seus dados ficam neste aparelh
   ill:()=>`<div style="display:flex;align-items:center;gap:14px"><div class="v2m" style="width:92px;height:150px;display:grid;place-items:center;border-radius:20px"><span style="width:34px;height:34px;color:var(--accent)">${svg('download')}</span><small style="font-size:10px;color:var(--muted)">Android</small></div><span style="width:30px;height:30px;color:var(--accent)">${svg('arrowr')}</span><div class="v2m" style="width:92px;height:150px;display:grid;place-items:center;border-radius:20px"><span style="width:34px;height:34px;color:var(--accent)">${svg('checkc')}</span><small style="font-size:10px;color:var(--muted)">iPhone</small></div></div>`});
 
 // ---------- versão web (GitHub): convite para instalar na tela de início
-const WEB_URL='https://rochadev.github.io/meu-dinheiro/';
+const WEB_URL='https://meudinheiro.dev.br/';
 const ehStandalone=()=>{try{return window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch{return false}};
 const ehIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let instPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instPrompt=e;try{render()}catch{}});

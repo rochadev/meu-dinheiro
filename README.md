@@ -2,7 +2,7 @@
 
 Controle financeiro pessoal, feito por Bruno Rocha.
 
-**Abrir o app:** use o link do GitHub Pages deste repositório.
+**Abrir o app:** https://meudinheiro.dev.br.
 
 ## Instalar no iPhone
 1. Abra o link no **Safari**.
