@@ -565,6 +565,12 @@ body.selon .dock{display:none}
 .cbal{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px}.cbal-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.cbal-g>div{display:flex;flex-direction:column;gap:2px}.cbal-g b{font-size:15px}.cbal-g .m{font-size:11px}
 .cbal-bar{display:flex;flex-direction:column;gap:3px;margin:10px 0 8px}.cbal-bar i{display:block;height:6px;border-radius:4px}.cbal-bar i.r{background:#22b573}.cbal-bar i.d{background:#ef4444}
 </style>
+<script>(function(){var A={lima:['#d4f36b','#191826','#d4f36b','#191826'],roxo:['#7c4dff','#fff','#9d7bff','#191826'],purple:['#b98cff','#191826','#b98cff','#191826'],rosa:['#ff8fc4','#191826','#ff8fc4','#191826'],azulesc:['#2f55d4','#fff','#6585ff','#191826'],azulcla:['#8fd0ff','#191826','#8fd0ff','#191826'],verdecla:['#8be3b0','#191826','#8be3b0','#191826'],amarelo:['#ffd84d','#191826','#ffd84d','#191826'],vermelho:['#d93a3a','#fff','#ff7a70','#191826']};
+window.MD_ACENTOS=A;window.mdAcento=function(id){var a=A[id]||A.lima,el=document.getElementById('md-acento');if(!el){el=document.createElement('style');el.id='md-acento';document.head.appendChild(el)}
+function rgb(h){h=h.replace('#','');return parseInt(h.slice(0,2),16)+','+parseInt(h.slice(2,4),16)+','+parseInt(h.slice(4,6),16)}
+var lb=a[1]==='#fff'?'color-mix(in srgb,'+a[0]+' 22%,#fff)':a[0],dk='--lime:'+a[2]+';--accent:'+a[2]+';--accent2:'+a[2]+';--on-accent:'+a[3]+';--accent-bg:rgba('+rgb(a[2])+',.16);--strong:'+a[2]+';--meta:'+a[2]+';--on-lime:'+a[3];
+el.textContent=id==='lima'||!A[id]?'':':root:root:not(.tema-roxo){--lime:'+a[0]+';--accent-bg:'+lb+';--on-lime:'+a[1]+'}@media (prefers-color-scheme:dark){:root:root:not(.tema-roxo):not([data-theme=light]){'+dk+'}}:root:root:not(.tema-roxo)[data-theme=dark]{'+dk+'}html:not(.tema-roxo) .tabs-dock .tab.on,html:not(.tema-roxo) .v2t-tag,html:not(.tema-roxo) .v2m-dock span.on{color:var(--on-lime,#191826)!important}'};
+try{window.mdAcento(localStorage.getItem('md_acento')||'lima')}catch(e){}})();</script>
 </head>
 <body>
 <div class="wrap">
@@ -2833,6 +2839,7 @@ async function estenderFixas(){
 // ---------- novidades por versão
 const NOVIDADES=[
   {v:'2.1.1',data:'25/12/2026',itens:[
+    ['🎨','<b>Cor de destaque</b>: no estilo Blocos, escolha a cor que aparece no menu, nos botões e nos destaques: verde-limão, roxo, purple, rosa, azul escuro, azul claro, verde claro, amarelo ou vermelho. Fica em Ajustes → Estilo do app.'],
     ['🐷','<b>Pé de meia</b>: ao criar uma meta, escolha o modelo Pé de meia. Diga quanto ganha e quantos meses quer guardar (o padrão é 6), e o app calcula o valor e em quanto tempo você chega lá.'],
     ['🎯','<b>Excluir meta</b>: agora dá para excluir uma meta em Editar meta, escolhendo para onde volta o dinheiro guardado.'],
     ['💳','<b>Fatura do cartão</b>: ao importar uma compra parcelada (ex.: parcela 3 de 7), o app lança também as parcelas que já passaram, como pagas. E pagamentos adiantados da fatura podem ser registrados na conciliação.'],
@@ -3540,13 +3547,16 @@ document.getElementById('view').addEventListener('click',e=>{
 
 // ---------- estilo do app: Blocos (verde, padrão) ou Clássico (roxo)
 function estiloAtual(){try{return localStorage.getItem('md_estilo')==='roxo'?'roxo':'blocos'}catch{return 'blocos'}}
+const ACENTO_NOMES={lima:'Verde-limão',roxo:'Roxo',purple:'Purple',rosa:'Rosa',azulesc:'Azul escuro',azulcla:'Azul claro',verdecla:'Verde claro',amarelo:'Amarelo',vermelho:'Vermelho'};
+function acentoAtual(){try{const a=localStorage.getItem('md_acento');return ACENTO_NOMES[a]?a:'lima'}catch{return 'lima'}}
 function cfgEstilo(v){
   if(v.querySelector('.v2est'))return;const tb=v.querySelector('[data-tema]');if(!tb)return;const card=tb.closest('.card');if(!card)return;const e=estiloAtual();
   card.insertAdjacentHTML('afterend',`<div class="card" style="margin-bottom:10px"><div class="k">Estilo do app</div><div class="v2est">
-    <button data-estilo="blocos" class="${e==='blocos'?'on':''}"><span class="sw3"><i style="background:#191826"></i><i style="background:#d4f36b"></i><i style="background:#f4f1ea;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)"></i></span><b>Blocos</b><small>verde e preto · padrão</small></button>
-    <button data-estilo="roxo" class="${e==='roxo'?'on':''}"><span class="sw3"><i style="background:#4b3fd6"></i><i style="background:#8f84ff"></i><i style="background:#ebe8fb"></i></span><b>Clássico</b><small>roxo, como na 2.0</small></button></div></div>`);
+    <button data-estilo="blocos" class="${e==='blocos'?'on':''}"><span class="sw3"><i style="background:#191826"></i><i style="background:${(window.MD_ACENTOS[acentoAtual()]||[])[0]||'#d4f36b'}"></i><i style="background:#f4f1ea;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)"></i></span><b>Blocos</b><small>cor de destaque à escolha · padrão</small></button>
+    <button data-estilo="roxo" class="${e==='roxo'?'on':''}"><span class="sw3"><i style="background:#4b3fd6"></i><i style="background:#8f84ff"></i><i style="background:#ebe8fb"></i></span><b>Clássico</b><small>roxo, como na 2.0</small></button></div>
+    ${e==='blocos'?`<div class="k" style="margin-top:14px">Cor de destaque</div><div class="v2ac">${Object.entries(ACENTO_NOMES).map(([id,n])=>`<button type="button" data-acento="${id}" class="${acentoAtual()===id?'on':''}" aria-label="${n}"><i style="background:${window.MD_ACENTOS[id][0]}"></i><small>${n}</small></button>`).join('')}</div>`:''}</div>`);
 }
-document.getElementById('view').addEventListener('click',e=>{const b=e.target.closest('[data-estilo]');if(!b)return;e.stopPropagation();const t=b.dataset.estilo;
+document.getElementById('view').addEventListener('click',e=>{const ac=e.target.closest('[data-acento]');if(ac){e.stopPropagation();try{localStorage.setItem('md_acento',ac.dataset.acento)}catch{}window.mdAcento&&window.mdAcento(ac.dataset.acento);render();toast('Cor de destaque: '+ACENTO_NOMES[ac.dataset.acento]);return}const b=e.target.closest('[data-estilo]');if(!b)return;e.stopPropagation();const t=b.dataset.estilo;
   try{localStorage.setItem('md_estilo',t)}catch{}document.documentElement.classList.toggle('tema-roxo',t==='roxo');render();toast(t==='roxo'?'Estilo clássico (roxo) ativado':'Estilo Blocos ativado')},true);
 // re-render inicial já com a 2.0
 try{render()}catch(e){console.error(e)}
@@ -3602,7 +3612,7 @@ html:not(.tema-roxo) .day{color:var(--muted)}
 html:not(.tema-roxo) .hero{background:var(--hero1)!important;box-shadow:none!important;position:relative;overflow:hidden}
 html:not(.tema-roxo) .hero::before{right:-56px;top:-56px;width:150px;height:150px;background:var(--lime);opacity:.95}
 html:not(.tema-roxo) .hero::after{content:'';position:absolute;right:30px;top:52px;width:46px;height:46px;border-radius:50%;border:8px solid var(--lime);opacity:.55;pointer-events:none}
-html:not(.tema-roxo) .hero>*:not(.tchev){position:relative;z-index:1}html:not(.tema-roxo) .hero .tchev{z-index:2;color:#191826!important;font-weight:800}
+html:not(.tema-roxo) .hero>*:not(.tchev){position:relative;z-index:1}html:not(.tema-roxo) .hero .tchev{z-index:2;color:var(--on-lime,#191826)!important;font-weight:800}
 html:not(.tema-roxo) .hero .v{font-size:38px}
 html:not(.tema-roxo) .hero .s b.pos{color:#b8f5d6}
 /* botões, chips e abas */
@@ -3671,6 +3681,7 @@ html:not(.tema-roxo) .v2m-dock em{background:#fff;color:#191826;box-shadow:none}
 html:not(.tema-roxo) .v2m-chip.on{background:var(--accent);color:var(--on-accent)}
 html:not(.tema-roxo) .v2m-sw{background:var(--accent)}
 html:not(.tema-roxo) .tema-seg{background:transparent;padding:0;gap:6px}html:not(.tema-roxo) .tema-seg button{background:var(--field);border-radius:22px;padding:11px 6px;font-weight:700}html:not(.tema-roxo) .tema-seg button.on{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.v2ac{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 4px;margin-top:10px}.v2ac button{background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--ink)}.v2ac i{width:38px;height:38px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}.v2ac button.on i{box-shadow:0 0 0 2.5px var(--bg),0 0 0 5px var(--ink)}.v2ac small{font-size:11px;font-weight:700;text-align:center;line-height:1.15}
 .v2est{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .v2est button{border:2px solid transparent;border-radius:20px;padding:10px;background:var(--field);cursor:pointer;text-align:left;color:var(--ink)}
 .v2est button.on{border-color:var(--ink)}
