@@ -1,0 +1,13 @@
+{
+  "versao": "2.1.3",
+  "codigo": 26,
+  "data": "2026-12-26",
+  "url": "https://meudinheiro.dev.br/apk/MeuDinheiro-2.1.3.apk",
+  "novidades": [
+    "Atualização pelo próprio app: quando sair uma versão nova, o app avisa e baixa direto",
+    "Metas: mude quanto guarda por mês e corrija quanto já tem guardado",
+    "Rendimento das metas em % do CDI",
+    "Atividade do mês agora fica no Painel",
+    "Crie uma categoria nova direto no lançamento rápido"
+  ]
+}

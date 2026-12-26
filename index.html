@@ -2863,6 +2863,8 @@ async function estenderFixas(){
 }
 // ---------- novidades por versão
 const NOVIDADES=[
+  {v:'2.1.3',data:'26/12/2026',itens:[
+    ['⬇','<b>Atualização pelo próprio app</b> (Android): quando sair uma versão nova, o app avisa ao abrir e baixa o arquivo direto, é só instalar por cima. Também dá para procurar em Mais → Procurar atualização.']]},
   {v:'2.1.2',data:'26/12/2026',itens:[
     ['🎯','<b>Metas mais flexíveis</b>: em Editar meta, mude quanto vai guardar por mês e corrija quanto já tem guardado. O app recalcula na hora quando você chega lá.'],
     ['📈','<b>Rendimento em % do CDI</b>: informe o rendimento como aparece no banco (ex.: 100% do CDI) para a previsão da meta ficar certa.'],
@@ -2993,7 +2995,7 @@ function checarNovidades(){
   setTimeout(()=>abrirNovidades(vista||NOVIDADES[1]?.v),600);
 }
 // ---------- sobre
-const APP_VER='2.1.2',APP_VERSAO=APP_VER;{const vt=document.getElementById('verTag');if(vt)vt.textContent='v'+APP_VER;document.querySelectorAll('.vtxt').forEach(x=>x.textContent=APP_VERSAO)}
+const APP_VER='2.1.3',APP_VERSAO=APP_VER;{const vt=document.getElementById('verTag');if(vt)vt.textContent='v'+APP_VER;document.querySelectorAll('.vtxt').forEach(x=>x.textContent=APP_VERSAO)}
 function abrirSobre(){Testers.atualizar();
   document.querySelectorAll('.ov.sobre-ov').forEach(x=>x.remove());
   const ov=document.createElement('div');ov.className='ov ov2 open sobre-ov';
@@ -3266,14 +3268,14 @@ document.getElementById('view').addEventListener('click',e=>{
   const m=e.target.closest('[data-v2m]');if(m){const k=m.dataset.v2m;
     if(['prev','parc','cat','cfg'].includes(k)){state.tab=k;render();window.scrollTo(0,0)}
     else if(k==='imp')IMP.abrir();else if(k==='painel'){state.tab='dash';render();window.scrollTo(0,0);setTimeout(editarPainel,50)}
-    else if(k==='tour')abrirBoasVindas(false);else if(k==='inst')abrirInstalar();else if(k==='web')abrirLevarWeb();else if(k==='nov')abrirNovidades();else if(k==='sobre')abrirSobre()}
+    else if(k==='tour')abrirBoasVindas(false);else if(k==='inst')abrirInstalar();else if(k==='web')abrirLevarWeb();else if(k==='upd')buscarAtualizacao(true);else if(k==='nov')abrirNovidades();else if(k==='sobre')abrirSobre()}
 },true);
 
 function renderMais(v){
   const it=(k,i,t,s)=>`<button class="v2li" data-v2m="${k}"><span class="ic">${ic(i)}</span><span><b>${t}</b><small>${s}</small></span><span class="ch">${ic('right')}</span></button>`;
   v.innerHTML=`<div class="v2tit">Mais</div>
   <div class="card v2list">${it('prev','trend','Previsão','Saldo e sobra dos próximos 12 meses')}${it('parc','layers','Parcelas e dívidas','Quanto falta pagar e quando acaba')}${it('cat','pie','Categorias','Para onde vai o dinheiro, mês a mês')}${it('imp','download','Importar extrato','Arquivo OFX ou CSV do seu banco')}</div>
-  <div class="card v2list">${it('painel','sliders','Editar painel','Escolha e ordene os gráficos e indicadores')}${it('cfg','settings','Ajustes','Nome, aparência, backup e dados')}${it('tour','sparkles','Conheça a 2.0','Um tour rápido pelo que mudou')}${it('nov','receipt','Novidades','Histórico do que mudou em cada versão')}${window.MD_WEB&&!ehStandalone()?it('inst','download','Usar como app','Como adicionar à tela de início'):''}${window.MD_APK?it('web','link','Usar no iPhone ou computador','Versão web e como levar seus dados'):''}${it('sobre','info','Sobre o app','Meu Dinheiro · versão '+APP_VERSAO)}</div>`;
+  <div class="card v2list">${it('painel','sliders','Editar painel','Escolha e ordene os gráficos e indicadores')}${it('cfg','settings','Ajustes','Nome, aparência, backup e dados')}${it('tour','sparkles','Conheça a 2.0','Um tour rápido pelo que mudou')}${it('nov','receipt','Novidades','Histórico do que mudou em cada versão')}${window.MD_WEB&&!ehStandalone()?it('inst','download','Usar como app','Como adicionar à tela de início'):''}${window.MD_APK?it('web','link','Usar no iPhone ou computador','Versão web e como levar seus dados'):''}${window.MD_APK?it('upd','download','Procurar atualização','Você está na versão '+APP_VERSAO):''}${it('sobre','info','Sobre o app','Meu Dinheiro · versão '+APP_VERSAO)}</div>`;
 }
 
 // ---------- atrasadas
@@ -3560,6 +3562,27 @@ function tagInstalar(v){
   const mb=v.querySelector('.monthbar');if(mb)mb.before(b);else v.prepend(b);
 }
 // ---------- APK: levar os dados para a versão web (iPhone, computador)
+
+// ===== Atualização do APK (só no app Android): lê meudinheiro.dev.br/apk/versao.json =====
+const UPD_URL='https://meudinheiro.dev.br/apk/versao.json';
+async function buscarAtualizacao(manual){
+  if(!window.MD_APK)return;
+  if(!navigator.onLine){if(manual)toast('Sem internet. Conecte e tente de novo.');return}
+  let j;try{const r=await fetch(UPD_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;j=await r.json()}catch{if(manual)toast('Não deu para verificar agora. Tente mais tarde.');return}
+  if(!j||!j.versao||!j.url)return;
+  if(cmpVer(j.versao,APP_VER)<=0){if(manual)toast('Você já está na versão mais nova ('+APP_VER+')');return}
+  if(!manual){try{const o=JSON.parse(localStorage.getItem('md_upd_adiado')||'{}');if(o.v===j.versao&&Date.now()-o.t<20*3600e3)return}catch{}}
+  const ovU=folha('v2upd'),sh=ovU.querySelector('.sheet');
+  sh.innerHTML=`<h3>Nova versão disponível<button class="v2x" data-v2x aria-label="Fechar">✕</button></h3>
+    <div class="v2upd-v"><span>Você tem <b>${APP_VER}</b></span>${svg('right')}<span>Nova <b>${esc(j.versao)}</b></span></div>
+    ${Array.isArray(j.novidades)&&j.novidades.length?`<div class="k" style="margin:14px 0 6px">O que mudou</div><ul class="v2upd-l">${j.novidades.slice(0,6).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+    <div class="s" style="margin-top:12px">Toque em Baixar agora. Quando o download terminar, abra o arquivo e toque em <b>Atualizar</b>. Seus dados continuam no aparelho.</div>
+    <div class="actions"><button class="btn sec2" data-up="later">Depois</button><button class="btn" data-up="go">Baixar agora</button></div>`;
+  ovU.addEventListener('click',e=>{const b=e.target.closest('[data-up]');if(!b)return;const a=b.dataset.up;
+    if(a==='go'){try{localStorage.removeItem('md_upd_adiado')}catch{}location.href=j.url;toast('Baixando a versão '+j.versao+'…');setTimeout(()=>ovU.remove(),600);return}
+    try{localStorage.setItem('md_upd_adiado',JSON.stringify({v:j.versao,t:Date.now()}))}catch{}ovU.remove()});
+}
+if(window.MD_APK)setTimeout(()=>buscarAtualizacao(false),4000);
 function abrirLevarWeb(){
   const ov=folha();const sh=ov.querySelector('.sheet');
   sh.innerHTML=`<h3><span>Usar no iPhone ou no computador</span><button class="x" data-v2x aria-label="Fechar">✕</button></h3>
@@ -3718,6 +3741,7 @@ html:not(.tema-roxo) .v2m-dock em{background:#fff;color:#191826;box-shadow:none}
 html:not(.tema-roxo) .v2m-chip.on{background:var(--accent);color:var(--on-accent)}
 html:not(.tema-roxo) .v2m-sw{background:var(--accent)}
 html:not(.tema-roxo) .tema-seg{background:transparent;padding:0;gap:6px}html:not(.tema-roxo) .tema-seg button{background:var(--field);border-radius:22px;padding:11px 6px;font-weight:700}html:not(.tema-roxo) .tema-seg button.on{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.v2upd-v{display:flex;align-items:center;gap:10px;background:var(--field,#efebe2);border-radius:16px;padding:12px 14px;font-size:14px}.v2upd-v svg{width:16px;height:16px;opacity:.6}.v2upd-l{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5}
 .v2nova{display:flex;gap:6px;width:100%;align-items:center}.v2nova input{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--field,#efebe2);color:inherit}.v2novah{width:100%;font-size:12px;color:var(--muted);margin-top:4px}
 .v2ac{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 4px;margin-top:10px}.v2ac button{background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--ink)}.v2ac i{width:38px;height:38px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}.v2ac button.on i{box-shadow:0 0 0 2.5px var(--bg),0 0 0 5px var(--ink)}.v2ac small{font-size:11px;font-weight:700;text-align:center;line-height:1.15}
 .v2est{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
