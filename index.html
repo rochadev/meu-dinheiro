@@ -770,7 +770,6 @@ function renderMes(v){
     <div class="card big"><div class="k">Balanço do mês</div><div class="v ${(recOk+recPend-dOk-dPend)>=0?'pos':'neg'}">${brl(recOk+recPend-dOk-dPend)}</div></div>
   </div>
   ${isCur?htmlInsights():''}
-  ${TX.length?htmlCalendario(k):''}
   ${isCur&&metas().length?`<div class="sec" style="margin-top:14px"><h2>Suas metas</h2><span data-t-go="contas" style="cursor:pointer">ver todas ›</span></div><div class="acclist">${metas().map(c=>htmlMetaCard(c,1)).join('')}</div>`:''}
   ${(()=>{const nk=ym(addMonths(k+'-01',1));const end=list.filter(t=>t.tipo==='d'&&t.tot&&t.parc===t.tot).sort((a,b)=>b.valor-a.valor);
     const nxt=monthTx(nk).filter(t=>t.tipo==='d'),gNow=new Set(list.map(t=>t.grupo).filter(Boolean)),novos=nxt.filter(t=>t.tot&&!gNow.has(t.grupo)).sort((a,b)=>b.valor-a.valor);
@@ -3241,7 +3240,7 @@ function depois(v){
   if((t==='contas'||t==='cartoes')&&!state.cartaoSel){const s=document.createElement('div');s.className='v2seg';
     s.innerHTML=`<button data-v2cart="contas" class="${t==='contas'?'on':''}">Contas e metas</button><button data-v2cart="cartoes" class="${t==='cartoes'?'on':''}">Cartões</button>`;v.prepend(s)}
   if(['prev','parc','cat','cfg'].includes(t)){const b=document.createElement('button');b.className='v2back';b.dataset.v2go='mais';b.innerHTML=svg('left')+'Mais';v.prepend(b)}
-  if(t==='dash')aplicaPainel(v);
+  if(t==='dash'){if(TX.length&&!v.querySelector('.cal')){const k=ym(todayStr()),w=document.createElement('div');w.innerHTML=`<div class="sec"><h2>Atividade do mês</h2><span>toque num dia</span></div>`+htmlCalendario(k);const kk=w.querySelector('.cal-top .k');if(kk)kk.remove();const f=v.querySelector('.sec');[...w.children].forEach(n=>f?v.insertBefore(n,f):v.appendChild(n))}aplicaPainel(v)}
   if(t==='cfg'){try{cfgBackup(v)}catch(e){console.error(e)}try{cfgEstilo(v)}catch(e){console.error(e)}}
 }
 document.getElementById('view').addEventListener('click',e=>{
@@ -3309,7 +3308,7 @@ function abrirBusca(){
 }
 
 // ---------- painel personalizável
-const SECK=[['Linha do tempo','lt'],['Indicadores','ind'],['Saldo projetado','proj'],['Este mês, dia a dia','dia'],['Evolução','evol'],['Faturas de cartão','ccfat'],['Ano a ano','ano'],['Tendência','tend'],['Escada das parcelas','escada'],['Categorias: este mês','cats'],['Dinheiro em nome de terceiros','terc']];
+const SECK=[['Atividade do mês','ativ'],['Linha do tempo','lt'],['Indicadores','ind'],['Saldo projetado','proj'],['Este mês, dia a dia','dia'],['Evolução','evol'],['Faturas de cartão','ccfat'],['Ano a ano','ano'],['Tendência','tend'],['Escada das parcelas','escada'],['Categorias: este mês','cats'],['Dinheiro em nome de terceiros','terc']];
 const chave=txt=>{const f=SECK.find(([p])=>txt.startsWith(p));return f?f[1]:'x:'+txt.slice(0,24)};
 let ULT_BLOCOS=[],ULT_INDS=[];
 function aplicaPainel(v){
