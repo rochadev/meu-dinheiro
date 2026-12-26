@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<style>html,body,button,a,input,select,textarea,label,[data-t],.tab{touch-action:manipulation}input,select,textarea{font-size:max(16px,1em)}.imp-memo{font-size:11.5px;color:var(--muted);line-height:1.3;margin-top:1px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}.ov{overscroll-behavior:contain}.sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}html:has(.ov.open),html:has(.ov.open) body{overflow:hidden}</style>
+<style>html,body,button,a,input,select,textarea,label,[data-t],.tab{touch-action:manipulation}input,select,textarea{font-size:max(16px,1em)}.adi-op{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0;background:transparent;color:inherit;font:inherit;cursor:pointer}.adi-op b{display:block;font-size:15px}.adi-op span{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.35}.adi-op.on{border-color:var(--ink,var(--accent,#5b5bd6));box-shadow:0 0 0 1.5px var(--ink,var(--accent,#5b5bd6)) inset}.imp-memo{font-size:11.5px;color:var(--muted);line-height:1.3;margin-top:1px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}.ov{overscroll-behavior:contain}.sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}html:has(.ov.open),html:has(.ov.open) body{overflow:hidden}</style>
 <title>Meu Dinheiro</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -652,7 +652,7 @@ function toastAcao(msg,rot,fn,ms=7000){const t=document.getElementById('toast');
 
 // ---------- cálculos
 const isLate=t=>t.status!=='pago'&&t.d<todayStr();
-function monthTx(k){return TX.filter(t=>ym(t.d)===k)}
+function monthTx(k){return TX.filter(t=>ym(t.d)===k&&!t.adiant)}
 function previstoAte(dateStr){return saldoTotal()+TX.filter(t=>t.status!=='pago'&&t.d<=dateStr).reduce((s,t)=>s+signed(t),0)}
 // ---------- saldos por conta. CFG.saldos guarda o saldo de cada conta; CFG.saldo = soma das contas do dia a dia (sem reservas)
 function contaPadrao(){return contas()[0]||'Conta principal'}
@@ -673,7 +673,7 @@ const saldoDe=c=>+(garantirSaldos()[c]||0);
 const saldoTotal=()=>Math.round(Object.values(garantirSaldos()).reduce((x,v)=>x+(+v||0),0)*100)/100;
 const saldoReserva=()=>Object.entries(garantirSaldos()).filter(([c])=>ehReserva(c)).reduce((x,[,v])=>x+(+v||0),0);
 function contasComSaldo(){const s=garantirSaldos(),l=[...contas()];Object.keys(s).forEach(c=>{if(!l.includes(c)&&Math.abs(+s[c]||0)>.004)l.push(c)});return l}
-function efeito(t){const m={};if(!t||t.status!=='pago')return m;if(t.tipo==='t'){m[t.conta]=-t.valor;m[t.destino]=(m[t.destino]||0)+t.valor;return m}m[contaDe(t)]=signed(t);return m}
+function efeito(t){const m={};if(t&&t.adiant==='conta'){if(t.status!=='pago'&&t.contaAd)m[t.contaAd]=-t.valor;return m}if(!t||t.status!=='pago')return m;if(t.tipo==='t'){m[t.conta]=-t.valor;m[t.destino]=(m[t.destino]||0)+t.valor;return m}m[contaDe(t)]=signed(t);return m}
 async function moverSaldos(antes,depois){
   const s={...garantirSaldos()},d={};
   antes.forEach(t=>Object.entries(efeito(t)).forEach(([c,v])=>d[c]=(d[c]||0)-v));
@@ -1391,6 +1391,25 @@ IMP.nomeCartao=(cc,r,memo)=>{if(!cc)return r;const s=IMP.semParcela(memo).replac
   else{const m=s.match(/^(.*?)\s*\*\s*(.+)$/);if(m){const p=m[1].trim(),q=m[2].trim();
     if(!p||/^(mp|mercado ?pago|pag|pagseguro|pagbank|paygo|infpay|dl|pg|ebanx|ebn|sumup|stone|ton|picpay|ec|cielo|getnet|rede|pp|paypal)$/i.test(p))n=tt(q);else if(catKey(p)===catKey(q))n=tt(p);else n=tt(p)+' · '+tt(q)}else n=tt(s)}
   return n?{...r,nome:n}:r};
+IMP.jaImp=it=>{const ids=new Set(it.ls.map(l=>l.id));return TX.some(t=>t.imp&&String(t.imp).split(',').some(x=>ids.has(x)))};
+IMP.adiantar=(it,feito)=>{
+  if(IMP.jaImp(it)){toast('Esse adiantamento já foi registrado');return}
+  const k=IMP.card(it.dest),fat=faturaDe(k,it.d),ls=contasComSaldo().filter(c=>!ehMeta||!ehMeta(c));let modo=it.adiant||'conta';
+  const ov=document.createElement('div');ov.className='ov ov2 open';document.body.appendChild(ov);
+  const draw=()=>{ov.innerHTML=`<div class="sheet"><h3>Pagamento adiantado</h3>
+    <div class="imp-orig"><div><span>${fmtD(it.d)}</span> <b class="pos">${brl(it.valor)}</b><div class="m">${esc(it.ls[0].memo)}</div></div></div>
+    <div class="s" style="margin:10px 0 6px">Se foi um adiantamento, o app abate <b>${brl(it.valor)}</b> da fatura de <b>${mesNome(fat)}</b> do ${esc(k.nome)}. Escolha o que fazer com a sua conta:</div>
+    <button type="button" class="adi-op ${modo==='conta'?'on':''}" data-md="conta"><b>Abater da fatura e tirar da conta</b><span>Cria a saída de ${brl(it.valor)} na conta abaixo agora. Quando você pagar a fatura, o app desconta só o que faltar.</span></button>
+    ${modo==='conta'?`<label>Saiu de qual conta?</label><select id="adiConta">${ls.map(c=>`<option ${c===(it.contaAd||contaPadrao())?'selected':''}>${esc(c)}</option>`).join('')}</select>`:''}
+    <button type="button" class="adi-op ${modo==='fatura'?'on':''}" data-md="fatura"><b>Só abater da fatura</b><span>Não mexe em nenhuma conta. Use quando a saída do dinheiro já está registrada de outra forma.</span></button>
+    <div class="actions"><button class="btn sec2" data-ad="x">Cancelar</button><button class="btn" data-ad="ok">Ok</button></div>
+    ${it.inc?'<div style="text-align:center;margin-top:10px"><a href="#" data-ad="rm" style="color:var(--red,#d33)">Não importar este item</a></div>':''}</div>`};
+  draw();
+  ov.addEventListener('click',e=>{const m=e.target.closest('[data-md]');if(m){const c=ov.querySelector('#adiConta');if(c)it.contaAd=c.value;modo=m.dataset.md;draw();return}
+    const b=e.target.closest('[data-ad]');if(e.target===ov||b&&b.dataset.ad==='x'){ov.remove();return}if(!b)return;e.preventDefault();
+    if(b.dataset.ad==='rm'){it.inc=false;it.adiant=null;ov.remove();feito();return}
+    if(b.dataset.ad==='ok'){it.adiant=modo;if(modo==='conta')it.contaAd=ov.querySelector('#adiConta').value;it.inc=true;ov.remove();feito()}});
+};
 IMP.semParcela=s=>String(s||'').replace(/\s*-?\s*parcela\s*\d{1,3}\s*(?:\/|de)\s*\d{1,3}/i,'').replace(/\s\d{1,2}\s*\/\s*\d{1,2}\s*$/,'').trim();
 IMP.opcoes=sel=>{const cs=contasComSaldo().filter(c=>!ehMeta(c)),ks=cartoes();return `<optgroup label="Contas">${cs.map(c=>`<option value="${esc(c)}" ${c===sel?'selected':''}>🏦 ${esc(c)}</option>`).join('')}</optgroup>${ks.length?`<optgroup label="Cartões de crédito">${ks.map(k=>`<option value="card:${k.id}" ${'card:'+k.id===sel?'selected':''}>💳 ${esc(k.nome)}</option>`).join('')}</optgroup>`:''}`};
 IMP.KW=[[/MULTA|\bIOF\b|JUROS|ENCARGO|ANUIDADE|TARIFA/,['Taxas','Juros','Encargos']],[/IFD\*|IFOOD|RAPPI|ZE DELIVERY|LANCHE|PADARIA|PANIFIC|BURGER|PIZZ|RESTAUR|SUSHI/,['Lanches','Alimentação','Delivery','Restaurante']],[/UBER|99 ?APP|99POP|CABIFY|INDRIVE/,['Uber','Transporte']],[/POSTO|SHELL|IPIRANGA|PETROBRAS|COMBUST/,['Combustível','Gasolina','Transporte']],
@@ -1477,7 +1496,7 @@ IMP.revisar=(p,conta,arq)=>{
       ${Object.keys(porDia).sort().map(d=>`<div class="imp-dia">${fmtDia(d)}</div><div class="dlist">${porDia[d].map(it=>{const [st,cl]=IMP.ST[it.st];return `<div class="drow imp-row ${it.inc?'':'off'} ${modoG&&modoG.has(it.k)?'gsel':''}" data-it="${it.k}">
         ${modoG?'':`<label class="imp-ck" data-ck="${it.k}"><input type="checkbox" ${it.inc?'checked':''}></label>`}
         <div style="flex:1;min-width:0"><div class="imp-t">${it.grupo?'🔗 ':it.tipo==='t'?'↔ ':''}${esc(it.desc)}</div>${(()=>{const o=it.ls.slice(0,3).map(l=>String(l.memo||'').trim()).filter(Boolean).join(' · ')+(it.ls.length>3?' …':'');return o&&catKey(IMP.semParcela(o))!==catKey(it.desc)?`<div class="imp-memo">${esc(o)}</div>`:''})()}
-          ${it.st==='pagfat'||it.st==='saldoant'?`<div class="m">${it.st==='pagfat'?'Fica de fora: o pagamento já conta quando você paga a fatura no app':'Fica de fora: é o saldo da fatura anterior, não uma compra nova'}</div>`:it.match?'':`<div class="m">${IMP.card(it.dest)?`💳 ${esc(IMP.card(it.dest).nome)}${it.parc?` · <b>${it.parc}/${it.tot}</b>`:''} · `:it.dest!==conta&&it.tipo!=='t'?`🏦 ${esc(it.dest)} · `:''}${it.tipo==='t'?`${esc(it.conta||'?')} → ${esc(it.destino||'escolha a conta')}`:it.cat?esc(it.cat):'<span class="imp-warn">sem categoria</span>'}${it.aprendido?' · ✨':''}${it.grupo?` · ${it.ls.length} movimentações`:''}</div>`}
+          ${it.st==='pagfat'||it.st==='saldoant'?`<div class="m">${it.st==='pagfat'?(it.inc&&it.adiant?(it.adiant==='conta'?'Adiantamento: abate da fatura e sai de '+esc(it.contaAd||''):'Adiantamento: só abate da fatura'):'Fica de fora. Se foi um adiantamento, toque para abater da fatura'):'Fica de fora: é o saldo da fatura anterior, não uma compra nova'}</div>`:it.match?'':`<div class="m">${IMP.card(it.dest)?`💳 ${esc(IMP.card(it.dest).nome)}${it.parc?` · <b>${it.parc}/${it.tot}</b>`:''} · `:it.dest!==conta&&it.tipo!=='t'?`🏦 ${esc(it.dest)} · `:''}${it.tipo==='t'?`${esc(it.conta||'?')} → ${esc(it.destino||'escolha a conta')}`:it.cat?esc(it.cat):'<span class="imp-warn">sem categoria</span>'}${it.aprendido?' · ✨':''}${it.grupo?` · ${it.ls.length} movimentações`:''}</div>`}
           ${it.match?`<div class="m imp-m">= ${it.match.map(t=>esc(t.desc)+' '+brl(t.valor)+' ('+t.d.slice(8)+'/'+t.d.slice(5,7)+')').join(' + ')}${it.pagar?' · será marcado como pago':''}</div>`:''}</div>
         <div style="text-align:right"><b class="${it.v<0?'neg':'pos'}">${it.v<0?'−':'+'}${brl(it.valor)}</b><div><span class="imp-st ${cl}">${st}</span></div></div></div>`}).join('')}</div>`).join('')||'<div class="card empty">Nada aqui.</div>'}
       ${dif!=null?`<div class="card imp-saldo"><div class="k">Conferência de saldo</div><div class="s">Saldo no banco no fim do extrato: <b>${brl(p.saldo)}</b><br>${esc(conta)} no app depois de importar: <b>${brl(sApp)}</b></div>${Math.abs(dif)>.009?`<label class="chkline" style="margin-top:8px"><input type="checkbox" id="impAj" checked> Corrigir o saldo do app para ${brl(p.saldo)} (diferença de ${brl(dif)}, sem criar lançamento)</label>`:'<div class="s" style="margin-top:6px">✅ Bate certinho.</div>'}</div>`:''}
@@ -1494,11 +1513,11 @@ IMP.revisar=(p,conta,arq)=>{
         IMP.sugerir(ng);const i0=its.indexOf(sel[0]);its=its.filter(it=>!modoG.has(it.k));its.splice(Math.min(i0,its.length),0,ng);modoG=null;
         // reconcilia o grupo com o que já existe
         IMP.conciliar([ng],conta);draw()}return}
-    const ck=e.target.closest('[data-ck]');if(ck){const it=its.find(x=>x.k===ck.dataset.ck);if(e.target.tagName==='INPUT'){it.inc=e.target.checked;draw()}return}
-    const r=e.target.closest('[data-it]');if(r){const it=its.find(x=>x.k===r.dataset.it);if(modoG){modoG.has(it.k)?modoG.delete(it.k):modoG.add(it.k);draw();return}IMP.editar(it,its,conta,()=>draw(),(novos)=>{its=novos;draw()});return}
+    const ck=e.target.closest('[data-ck]');if(ck){const it=its.find(x=>x.k===ck.dataset.ck);if(e.target.tagName==='INPUT'){if(it.st==='pagfat'&&e.target.checked&&IMP.card(it.dest)){e.target.checked=false;IMP.adiantar(it,()=>draw());return}it.inc=e.target.checked;draw()}return}
+    const r=e.target.closest('[data-it]');if(r){const it=its.find(x=>x.k===r.dataset.it);if(modoG){modoG.has(it.k)?modoG.delete(it.k):modoG.add(it.k);draw();return}if(it.st==='pagfat'&&IMP.card(it.dest)){IMP.adiantar(it,()=>draw());return}IMP.editar(it,its,conta,()=>draw(),(novos)=>{its=novos;draw()});return}
     const b=e.target.closest('[data-a]');if(e.target===ov||b&&b.dataset.a==='x'){if(confirm('Sair sem importar?'))ov.remove();return}
     if(b&&b.dataset.a==='ok'){const sel=its.filter(it=>it.inc);
-      const ruim=sel.find(it=>it.tipo==='t'&&!IMP.card(it.dest)?!(it.conta&&it.destino&&it.conta!==it.destino):!it.match&&!it.cat);
+      const ruim=sel.filter(it=>it.st!=='pagfat').find(it=>it.tipo==='t'&&!IMP.card(it.dest)?!(it.conta&&it.destino&&it.conta!==it.destino):!it.match&&!it.cat);
       if(ruim){toast(ruim.tipo==='t'?'Escolha as contas da transferência':'Falta a categoria de “'+ruim.desc+'”');return}
       const aj=ov.querySelector('#impAj')?.checked,saldoBanco=p.saldo;b.disabled=true;b.textContent='Importando…';
       try{await IMP.salvar(sel,conta);if(aj&&saldoBanco!=null&&!IMP.card(conta))await definirSaldoConta(conta,saldoBanco);ov.remove();toast(`✅ ${sel.length} ${sel.length===1?'item importado':'itens importados'}`)}
@@ -1554,6 +1573,7 @@ IMP.editar=(it,its,conta,feito,trocar)=>{
 IMP.salvar=async(sel,conta)=>{
   const agora=Date.now(),novos=[],antes=[],depois=[],R={...(CFG.regrasImp||{})};let mudouR=false;
   for(const it of sel){const ids=it.ls.map(l=>l.id).join(',');
+    if(it.st==='pagfat'){const k2=IMP.card(it.dest);if(k2&&it.adiant&&!IMP.jaImp(it)){const fat=faturaDe(k2,it.d),tc={d:vencDe(k2,fat),dc:it.d,fatura:fat,cartao:k2.id,desc:'Pagamento adiantado da fatura',cat:'',conta:k2.nome,tipo:'r',valor:Math.round(it.valor*100)/100,status:'pendente',criado:agora,tags:[],fixa:false,parc:null,tot:null,grupo:null,adiant:it.adiant,...(it.adiant==='conta'?{contaAd:it.contaAd}:{}),imp:ids};await db.collection('tx').doc().set(tc);novos.push(tc)}continue}
     if(it.match){for(const t of it.match){const {id,...resto}=t;const nt={...resto,imp:ids};if(it.pagar&&t.status!=='pago'){nt.status='pago';nt.pagoEm=agora;antes.push(t);depois.push(nt)}await db.doc('tx/'+id).set(nt)}
       if(it.chave&&!it.grupo&&it.match.length===1&&it.match[0].cat&&!R[it.chave]&&it.tipo!=='t'){R[it.chave]={cat:it.match[0].cat};mudouR=true}continue}
     const cc=IMP.card(it.dest);
