@@ -2394,7 +2394,7 @@ const TELE={
   }
 };
 // ---------- testadores (créditos no Sobre). Lista embutida na geração de cada versão + atualização online no app Android.
-const TESTADORES_BASE=[{"nome": "Lohanna"}, {"nome": "Lucas olv-"}, {"nome": "Thallyson"}, {"nome": "Thaís"}, {"nome": "Thamires"}];
+const TESTADORES_BASE=[{"nome": "Emilly"}, {"nome": "Lohanna"}, {"nome": "Lucas olv-"}, {"nome": "Thallyson"}, {"nome": "Thaís"}, {"nome": "Thamires"}];
 const Testers={
   lista(){let c=null;try{c=JSON.parse(localStorage.getItem('md_testers')||'null')}catch{}
     const m=new Map();[...TESTADORES_BASE,...(c||[])].forEach(t=>{const n=(t.nome||'').trim();if(n&&!m.has(n.toLowerCase()))m.set(n.toLowerCase(),t)});return [...m.values()]},
