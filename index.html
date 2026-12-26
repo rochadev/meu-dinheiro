@@ -1189,10 +1189,12 @@ function abrirMeta(c){
     <div class="cens">${linhas}</div>
     <div class="sec" style="margin:16px 2px 6px"><h2 style="font-size:15px">Como chegar mais rápido</h2><span>com base nas suas contas</span></div>
     ${sug.length?sug.map(x=>`<div class="sug"><span>${x.ic}</span><div>${x.t}</div></div>`).join(''):'<div class="s">Sem sugestões por enquanto.</div>'}
-    <div class="actions"><button class="btn sec2" data-mt="x">Fechar</button></div></div>`;
+    <div class="actions"><button class="btn sec2" data-mt="x">Fechar</button></div>
+    <div style="text-align:center;margin-top:12px"><a href="#" data-mt="del" style="color:var(--red,#d33);font-weight:700">Excluir meta</a></div></div>`;
   document.body.appendChild(ov);
   ov.onclick=async e=>{const b=e.target.closest('[data-mt]');if(e.target===ov||b&&b.dataset.mt==='x'){ov.remove();return}if(!b)return;const a=b.dataset.mt;
     if(a==='guardar'){ov.remove();abrirTransfer(null,null,c);return}
+    if(a==='del'){e.preventDefault();ov.remove();excluirMeta(c);return}
     if(a==='ed'){ov.remove();editarMeta(c);return}
     if(a==='conta'){ov.remove();editarConta(c);return}
   };
