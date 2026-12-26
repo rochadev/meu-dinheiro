@@ -3280,10 +3280,10 @@ function ajustaForm(t,rapido){
   // etapa 1
   const p1=document.createElement('div');p1.className='v2p1';
   const vbox=document.createElement('div');vbox.className='v2val';
-  let s='';const fmt=()=>{const n=num(s||'0')||0,r=repAt();vbox.className='v2val'+(tipoAt()==='r'?' r':'');
-    vbox.innerHTML=`<small>${r==='p'?'Valor de cada parcela':r==='f'?'Valor por mês':'Valor'}</small><b>${brl(n)}</b>`;val.value=s?s:''};
-  const tecla=k=>{if(k==='⌫')s=s.slice(0,-1);else if(k===','){if(!s.includes(','))s=(s||'0')+','}else{if(s.includes(',')&&s.split(',')[1].length>=2)return;if(s==='0')s='';if(s.replace(',','').length>=9)return;s+=k}fmt()};
-  const keys=document.createElement('div');keys.className='v2keys';keys.innerHTML=['1','2','3','4','5','6','7','8','9',',','0','⌫'].map(k=>`<button type="button" data-k="${k}" aria-label="${k==='⌫'?'Apagar':k}">${k==='⌫'?svg('backspace'):k}</button>`).join('');
+  let s='';const fmt=()=>{const n=(+s||0)/100,r=repAt();vbox.className='v2val'+(tipoAt()==='r'?' r':'');
+    vbox.innerHTML=`<small>${r==='p'?'Valor de cada parcela':r==='f'?'Valor por mês':'Valor'}</small><b>${brl(n)}</b>`;val.value=n?n.toFixed(2).replace('.',','):''};
+  const tecla=k=>{if(k==='⌫')s=s.slice(0,-1);else if(/^\d+$/.test(k)){if((s+k).replace(/^0+/,'').length>11)return;s=(s+k).replace(/^0+/,'')}else return;fmt()};
+  const keys=document.createElement('div');keys.className='v2keys';keys.innerHTML=['1','2','3','4','5','6','7','8','9','00','0','⌫'].map(k=>`<button type="button" data-k="${k}" aria-label="${k==='⌫'?'Apagar':k}">${k==='⌫'?svg('backspace'):k}</button>`).join('');
   keys.onclick=e=>{const b=e.target.closest('[data-k]');if(b)tecla(b.dataset.k)};
   const nav1=document.createElement('div');nav1.className='actions';nav1.innerHTML='<button type="button" class="btn sec2" data-v2n="x">Cancelar</button><button type="button" class="btn" data-v2n="2">Próximo</button>';
   segT.after(p1);[segT,repLab,segR,repBox,vbox,keys,nav1].forEach(n=>p1.appendChild(n));
@@ -3332,7 +3332,7 @@ function ajustaForm(t,rapido){
     if(selCats().some(x=>catKey(x)===catKey(c)))return;sug.dataset.c=c;sug.innerHTML=svg('sparkles').replace('<svg','<svg width="14" height="14"')+`Usar categoria: ${esc(c)}`;sug.classList.add('show')};
   let st2;desc.addEventListener('input',()=>{clearTimeout(st2);st2=setTimeout(sugere,200)});
   sug.onclick=()=>escolhe(sug.dataset.c);
-  sh.addEventListener('keydown',e=>{if(p1.hidden||e.target.closest('input,select,textarea'))return;if(/^[0-9]$/.test(e.key))tecla(e.key);else if(e.key===','||e.key==='.')tecla(',');else if(e.key==='Backspace')tecla('⌫');else if(e.key==='Enter')passo(2)});
+  sh.addEventListener('keydown',e=>{if(p1.hidden||e.target.closest('input,select,textarea'))return;if(/^[0-9]$/.test(e.key))tecla(e.key);else if(e.key==='Backspace')tecla('⌫');else if(e.key==='Enter')passo(2)});
   segT.addEventListener('click',()=>setTimeout(()=>{fmt();desenhaChips();sugere()}));
   segR.addEventListener('click',()=>setTimeout(fmt));
   // sem descrição: usa a categoria, ou "Despesa"/"Receita"
