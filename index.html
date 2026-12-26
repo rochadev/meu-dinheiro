@@ -737,7 +737,7 @@ function renderMes(v){
   const rec=list.filter(t=>t.tipo==='r'), dsp=list.filter(t=>t.tipo==='d');
   const sum=a=>a.reduce((s,t)=>s+t.valor,0);
   const recOk=sum(rec.filter(t=>t.status==='pago')), recPend=sum(rec)-recOk;
-  const dOk=sum(dsp.filter(t=>t.status==='pago')), dPend=sum(dsp)-dOk;
+  const dOk=sum(dsp.filter(t=>t.status==='pago')), dPend=sum(dsp)-dOk, dAd=Math.min(dPend,TX.filter(t=>t.adiant&&t.status!=='pago'&&ym(t.d)===k).reduce((s,t)=>s+t.valor,0));
   const prevFim=previstoAte(lastDay(k));
   const busca=!!state.q.trim();
   const late=TX.filter(t=>isLate(t)&&ym(t.d)<k&&matchQ(t));
@@ -760,7 +760,7 @@ function renderMes(v){
       ${isCur&&multi?`<div class="hcontas">${contasComSaldo().filter(c=>Math.abs(saldoDe(c))>.004).map(c=>`<span>${icoConta(c)} ${esc(c)} <b>${brl0(saldoDe(c))}</b></span>`).join('')}</div>`:''}`})()}
       <div class="s">${isCur?`Previsto no fim do mês: <b class="${prevFim>=0?'pos':'neg'}">${brl(prevFim)}</b> se tudo for pago e recebido${saldoReserva()?', contando a reserva':''}`:'considerando o saldo atual e tudo que está pendente até lá'}</div></div>
     <div class="card" data-det="mesr:${k}"><span class="tchev">›</span><div class="k">Receitas</div><div class="v pos">${brl(recOk+recPend)}</div><div class="s">recebido ${brl0(recOk)} · falta ${brl0(recPend)}</div></div>
-    <div class="card" data-det="mesd:${k}"><span class="tchev">›</span><div class="k">Despesas</div><div class="v neg">${brl(dOk+dPend)}</div><div class="s">pago ${brl0(dOk)} · falta ${brl0(dPend)}</div></div>
+    <div class="card" data-det="mesd:${k}"><span class="tchev">›</span><div class="k">Despesas</div><div class="v neg">${brl(dOk+dPend)}</div><div class="s">pago ${brl0(dOk+dAd)} · falta ${brl0(dPend-dAd)}</div></div>
     <div class="card big"><div class="k">Balanço do mês</div><div class="v ${(recOk+recPend-dOk-dPend)>=0?'pos':'neg'}">${brl(recOk+recPend-dOk-dPend)}</div></div>
   </div>
   ${isCur?htmlInsights():''}
@@ -1711,15 +1711,15 @@ let DET={};
 function detMes(k,tipo){
   const l=monthTx(k).filter(t=>t.tipo===tipo),sum=x=>x.reduce((s,t)=>s+t.valor,0);
   const ok=l.filter(t=>t.status==='pago'),pend=l.filter(t=>t.status!=='pago'),tot=sum(l),so=sum(ok),sp=sum(pend);
-  const r=tipo==='r',nP=r?'A receber':'A pagar',nO=r?'Recebidas':'Pagas',pct=tot?so/tot*100:0;
+  const r=tipo==='r',ad=r?[]:TX.filter(t=>t.adiant&&t.status!=='pago'&&ym(t.d)===k),sa=Math.min(sp,sum(ad)),nP=r?'A receber':'A pagar',nO=r?'Recebidas':'Pagas',pct=tot?(so+sa)/tot*100:0;
   const linha=t=>{const late=isLate(t),cc=t.cartao&&cartoesTodos().find(x=>x.id===t.cartao);
     return `<div class="drow ${late?'late':''}" data-open="${t.id}"><div style="min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.desc)}${t.tot?` <span class="m" style="display:inline">${t.parc}/${t.tot}</span>`:''}</div><div class="m">${t.d.slice(8)}/${t.d.slice(5,7)}${late?' · <b class="neg">vencida</b>':''} · ${esc(catsDe(t).join(', ')||'Sem categoria')}${cc?' · 💳 '+esc(cc.nome):''}</div></div><b class="${r?'pos':'neg'}">${brl(t.valor)}</b></div>`};
   const bloco=(nome,arr,sub)=>arr.length?`<div class="sec" style="margin:14px 0 4px"><h2 style="font-size:15px">${nome}</h2><span>${arr.length} · ${brl(sub)}</span></div><div class="dlist">${arr.sort((a,b)=>a.d.localeCompare(b.d)||b.valor-a.valor).map(linha).join('')}</div>`:'';
   return {t:`${r?'Receitas':'Despesas'} de ${monthLabel(k)}`,h:`<div class="v ${r?'pos':'neg'}" style="font-size:26px;font-weight:800">${brl(tot)}</div>
-    <div class="s" style="margin:4px 0 8px">${nO} <b>${brl(so)}</b> · ${nP} <b>${brl(sp)}</b></div>
+    <div class="s" style="margin:4px 0 8px">${nO} <b>${brl(so+sa)}</b> · ${nP} <b>${brl(sp-sa)}</b></div>
     <div class="bar"><i style="width:${pct}%"></i></div>
-    ${(()=>{if(r)return '';const ad=TX.filter(t=>t.adiant&&t.status!=='pago'&&ym(t.d)===k),sa=sum(ad);return sa>.004?`<div class="s" style="margin:8px 0 0">💳 <b>${brl(sa)}</b> já adiantado${ad.length>1?'s':''} no cartão · falta <b class="neg">${brl(Math.max(0,sp-sa))}</b></div>`:''})()}
-    ${l.length?bloco(nP,pend,sp)+bloco(nO,ok,so):`<div class="empty" style="padding:16px">Nenhuma ${r?'receita':'despesa'} neste mês.</div>`}`};
+    ${sa>.004?`<div class="s" style="margin:8px 0 0">Pagas: <b>${brl(so)}</b> em contas do mês + <b>${brl(sa)}</b> adiantado${ad.length>1?'s':''} no cartão</div>`:''}
+    ${l.length?bloco(nP,pend,sp)+(ad.length?`<div class="sec" style="margin:14px 0 4px"><h2 style="font-size:15px">Adiantado no cartão</h2><span>${ad.length} · ${brl(sum(ad))}</span></div><div class="dlist">${ad.map(t=>`<div class="drow"><div style="min-width:0"><div>${esc(t.desc)}</div><div class="m">${(t.dc||t.d).slice(8)}/${(t.dc||t.d).slice(5,7)} · abate da fatura${(cartoesTodos().find(x=>x.id===t.cartao)||{}).nome?' · 💳 '+esc(cartoesTodos().find(x=>x.id===t.cartao).nome):''}</div></div><b class="pos">− ${brl(t.valor)}</b></div>`).join('')}</div>`:'')+bloco(nO==='Pagas'?'Contas do mês já pagas':nO,ok,so):`<div class="empty" style="padding:16px">Nenhuma ${r?'receita':'despesa'} neste mês.</div>`}`};
 }
 const DETX={mesr:k=>detMes(k,'r'),mesd:k=>detMes(k,'d'),dia:d=>detDia(d)};
 // ---------- calendário de atividade (mapa de calor do mês)
