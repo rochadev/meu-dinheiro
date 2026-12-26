@@ -1136,13 +1136,19 @@ function capacidadeMensal(){
   return {media,meses:fut,teto:L.teto};
 }
 // simula mês a mês: saldo atual + aportes (+ rendimento) até chegar no alvo
+
+// rendimento das metas em % do CDI (CDI anual de referência: dez/2026)
+const CDI_AA=13.65;
+function taxaCdi(pct){return pct>0?Math.pow(1+CDI_AA/100*pct/100,1/12)-1:0}
+function taxaMeta(i){return i.rendeCdi?taxaCdi(+i.rendeCdi):+i.rende>5?taxaCdi(+i.rende):(+i.rende||0)/100}
+function cdiPctDe(i){if(i.rendeCdi)return +i.rendeCdi;if(i.rende>5)return +i.rende;if(i.rende>0)return Math.round((Math.pow(1+i.rende/100,12)-1)/(CDI_AA/100)*100);return 0}
 function simular(c,aporte,extras){
-  const i=metaInfo(c),alvo=+i.alvo||0,r=(+i.rende||0)/100;let s=saldoDe(c),n=0;
+  const i=metaInfo(c),alvo=+i.alvo||0,r=taxaMeta(i);let s=saldoDe(c),n=0;
   if(alvo<=0)return null;if(s>=alvo)return 0;
   while(s<alvo-0.5&&n<600){n++;const extra=extras?extras(n):0;s=s*(1+r)+aporte+extra;if(aporte+extra<=0&&r<=0)return null}
   return n<600?n:null;
 }
-function precisaPorMes(c){const i=metaInfo(c),alvo=+i.alvo||0,r=(+i.rende||0)/100;if(!i.prazo)return null;const n=mesesAte(i.prazo),s=saldoDe(c);
+function precisaPorMes(c){const i=metaInfo(c),alvo=+i.alvo||0,r=taxaMeta(i);if(!i.prazo)return null;const n=mesesAte(i.prazo),s=saldoDe(c);
   const fv=s*Math.pow(1+r,n),falta=alvo-fv;if(falta<=0)return 0;return r>0?falta*r/(Math.pow(1+r,n)-1):falta/n}
 function aportesNoMes(c,k){return TX.filter(t=>t.tipo==='t'&&t.destino===c&&ym(t.d)===k).reduce((s,t)=>s+t.valor,0)}
 function planoMensal(c){const p=precisaPorMes(c);if(p!=null)return p;const cap=capacidadeMensal().media;return cap>0?Math.min(cap,Math.max(100,cap*.5)):0}
@@ -1186,7 +1192,7 @@ function abrirMeta(c){
   const linhas=cen.sort((a,b)=>a.v-b.v).map(x=>{const n=simular(c,x.v);return `<div class="cen"><div><b>${x.n}</b>${x.sub?`<div class="m">${x.sub} · ${brl0(x.v)}/mês</div>`:''}</div><div class="cen-r">${n==null?'—':n===0?'já atingida':`${mesNome(ymMais(n))}<div class="m">${n} ${n===1?'mês':'meses'}</div>`}</div></div>`}).join('');
   const sug=sugestoesMeta(c);
   const ov=document.createElement('div');ov.className='ov ov2 open';
-  ov.innerHTML=`<div class="sheet"><div class="acchead"><div class="ctico big">${esc(i.emoji||'🎯')}</div><div><h3 style="margin:0">${esc(c)}</h3><div class="m">${i.motivo?esc(i.motivo):'Objetivo'}${i.rende?` · rende ${String(i.rende).replace('.',',')}% ao mês`:''}</div></div></div>
+  ov.innerHTML=`<div class="sheet"><div class="acchead"><div class="ctico big">${esc(i.emoji||'🎯')}</div><div><h3 style="margin:0">${esc(c)}</h3><div class="m">${i.motivo?esc(i.motivo):'Objetivo'}${cdiPctDe(i)?` · rende ${String(cdiPctDe(i)).replace('.',',')}% do CDI`:i.rende?` · rende ${String(i.rende).replace('.',',')}% ao mês`:''}</div></div></div>
     <div class="accbig">${brl(s)} <span class="m" style="font-size:16px;font-weight:600">de ${brl(alvo)}</span></div>
     <div class="bar meta-bar big"><i style="width:${pct}%"></i></div><div class="m" style="margin-top:4px">${Math.round(pct)}% · faltam ${brl(Math.max(0,alvo-s))}</div>${i.modelo==='pedemeia'&&+i.salario>0?`<div class="mt-info" style="margin-top:10px">Hoje cobre <b>${(s/i.salario).toFixed(1).replace('.',',')} ${s/i.salario>=1.95?'meses':'mês'}</b> de salário, de ${+i.meses||6} meses planejados. Salário usado no cálculo: ${brl(+i.salario)}. Mudou? Toque em <b>Editar meta</b>.</div>`:''}
     <div class="accacts" style="margin-top:12px"><button data-mt="guardar"><span>💰</span>Guardar</button><button data-mt="ed"><span>✎</span>Editar meta</button><button data-mt="conta"><span>⚙️</span>Conta</button></div>
@@ -1224,7 +1230,7 @@ function editarMeta(c){
       <div class="mt-chips" id="pmChips"></div>
       <div class="mt-res"><small>Você chega lá em</small><b id="pmTempo">—</b><span id="pmDet"></span></div>
       <div class="mt-mais" data-pmmais>Mais opções: já tenho guardado, rendimento, prazo</div>
-      <div id="pmMais" hidden><label>Já tem algum valor guardado?</label><input id="pmIni" inputmode="decimal" placeholder="0,00"><label>Rendimento ao mês (opcional)</label><input id="pmRende" inputmode="decimal" placeholder="Ex.: 0,8 (%)"><label>Quer chegar até (opcional)</label><input id="pmPrazo" type="month"><div class="s" id="pmPzr" style="margin-top:6px"></div></div>
+      <div id="pmMais" hidden><label>Já tem algum valor guardado?</label><input id="pmIni" inputmode="decimal" placeholder="0,00"><label>Rende quanto do CDI? (opcional)</label><input id="pmRende" inputmode="decimal" placeholder="Ex.: 100 (%)"><div class="s" style="margin-top:4px">Em % do CDI, como aparece no banco: 100 = 100% do CDI. CDI hoje: ${String(CDI_AA).replace('.',',')}% ao ano.</div><label>Quer chegar até (opcional)</label><input id="pmPrazo" type="month"><div class="s" id="pmPzr" style="margin-top:6px"></div></div>
     </div>`:''}
     ${!novo&&i.modelo==='pedemeia'?`<div class="mt-info" style="margin-bottom:4px">Pé de meia: o alvo é o seu salário vezes os meses que quer guardar. Mude um dos dois e o app recalcula.</div>
       <label>Quanto você ganha por mês (bruto)</label><input id="pmSalEd" inputmode="decimal" value="${i.salario?String(i.salario).replace('.',','):''}">
@@ -1238,7 +1244,7 @@ function editarMeta(c){
     <div class="mt-res" id="mtRes"><small>Você chega lá em</small><b>—</b></div>
     <label>Até quando (opcional)</label><input id="mtPrazo" type="month" value="${i.prazo||''}">
     <label>Para quê (opcional)</label><input id="mtMot" placeholder="Ex.: trocar o carro sem financiar" value="${esc(i.motivo||'')}" maxlength="80">
-    <label>Rendimento ao mês (opcional)</label><input id="mtRende" inputmode="decimal" placeholder="Ex.: 0,8 (%)" value="${i.rende?String(i.rende).replace('.',','):''}">
+    <label>Rende quanto do CDI? (opcional)</label><input id="mtRende" inputmode="decimal" placeholder="Ex.: 100 (%)" value="${cdiPctDe(i)?String(cdiPctDe(i)).replace('.',','):''}"><div class="s" style="margin-top:4px">Em % do CDI, como aparece no banco: 100 = 100% do CDI. CDI hoje: ${String(CDI_AA).replace('.',',')}% ao ano.</div>
     ${novo?`<label>Já tem algum valor guardado para isso?</label><input id="mtIni" inputmode="decimal" placeholder="0,00">`:''}
     </div>
     <div class="s" style="margin-top:6px">A meta funciona como uma conta: para guardar dinheiro, faça uma transferência de outra conta para ela.</div>
@@ -1246,7 +1252,7 @@ function editarMeta(c){
     ${novo?'':`<div style="text-align:center;margin-top:12px"><a href="#" data-mf="del" style="color:var(--red,#d33);font-weight:700">Excluir meta</a></div>`}</div>`;
   document.body.appendChild(ov);
   const $q=s=>ov.querySelector(s);
-  const pmCalc=()=>{if(!$q('#pmBox'))return;const sal=num($q('#pmSal').value)||0,alvo=sal*pmMeses,ap=num($q('#pmAp').value)||0,ini=num($q('#pmIni').value)||0,r=(num($q('#pmRende').value)||0)/100;
+  const pmCalc=()=>{if(!$q('#pmBox'))return;const sal=num($q('#pmSal').value)||0,alvo=sal*pmMeses,ap=num($q('#pmAp').value)||0,ini=num($q('#pmIni').value)||0,r=taxaCdi(num($q('#pmRende').value)||0);
     $q('#pmMv').textContent=pmMeses+(pmMeses===1?' mês':' meses');$q('#pmAlvo').textContent=brl(alvo);$q('#pmForm').textContent=sal?`${pmMeses} × ${brl(sal)}`:'informe o salário';
     const ch=[[.05,'5% do salário'],[.1,'10% do salário'],[.15,'15% do salário']].filter(()=>sal>0).map(([f,n])=>({v:Math.round(sal*f),n}));const cap=capacidadeMensal().media;if(cap>0)ch.push({v:Math.round(cap),n:'No seu ritmo'});
     $q('#pmChips').innerHTML=ch.map(x=>`<button type="button" class="chip ${Math.abs(x.v-ap)<.5?'on':''}" data-pmap="${x.v}">${x.n}<small>${brl0(x.v)}</small></button>`).join('');
@@ -1257,7 +1263,7 @@ function editarMeta(c){
   const edCalc=()=>{const box=$q('#mtRes');if(!box)return;const pm=modo==='pm-ed';let alvo;
     if(pm){const sal=num($q('#pmSalEd').value)||0;alvo=sal*pmMeses;$q('#pmMv').textContent=pmMeses+(pmMeses===1?' mês':' meses');$q('#pmAlvoEd').textContent=brl(alvo);$q('#pmFormEd').textContent=sal?`${pmMeses} × ${brl(sal)}`:'informe o salário';$q('#mtAlvo').value=alvo?alvo.toFixed(2).replace('.',','):''}
     else alvo=num($q('#mtAlvo').value)||0;
-    const ap=num($q('#mtAp').value)||0,ini=novo?(num($q('#mtIni')?.value)||0):(($q('#mtJa')&&$q('#mtJa').value.trim()!=='')?num($q('#mtJa').value)||0:saldoDe(c)),r=(num($q('#mtRende').value)||0)/100,pz=$q('#mtPrazo').value;
+    const ap=num($q('#mtAp').value)||0,ini=novo?(num($q('#mtIni')?.value)||0):(($q('#mtJa')&&$q('#mtJa').value.trim()!=='')?num($q('#mtJa').value)||0:saldoDe(c)),r=taxaCdi(num($q('#mtRende').value)||0),pz=$q('#mtPrazo').value;
     let s=ini,n=0;if(alvo>0&&ap>0)while(s<alvo-.5&&n<600){n++;s=s*(1+r)+ap}
     const quando=!(alvo>0)?'—':ini>=alvo?'meta já atingida':!(ap>0)?'informe quanto vai guardar':n>=600?'mais de 50 anos':(()=>{const a=Math.floor(n/12),m=n%12;return (a?a+(a>1?' anos':' ano'):'')+(a&&m?' e ':'')+(m?m+(m>1?' meses':' mês'):'')+' · '+mesNome(ymMais(n))})();
     const k=pz?ymDiff(ym(todayStr()),pz):0,prec=k>0&&alvo>ini?(r>0?(alvo-ini*Math.pow(1+r,k))*r/(Math.pow(1+r,k)-1):(alvo-ini)/k):0;
@@ -1274,17 +1280,18 @@ function editarMeta(c){
   ov.onclick=async e=>{const b=e.target.closest('[data-mf]');if(e.target===ov||b&&b.dataset.mf==='x'){ov.remove();return}if(!b)return;e.preventDefault();
     if(b.dataset.mf==='del'){ov.remove();excluirMeta(c);return}
     const $=s=>ov.querySelector(s);
+    {const rv=num(($('#pmRende')||$('#mtRende')||{}).value||'');if(modo==='pm'&&num($('#pmRende').value)>300||modo!=='pm'&&num($('#mtRende').value)>300)return toast('Rendimento acima de 300% do CDI? Confira o valor')}
     if(modo==='pm'){const nome=$('#pmNome').value.trim().replace(/\s+/g,' ')||'Pé de meia',sal=num($('#pmSal').value),ap=num($('#pmAp').value),r=num($('#pmRende').value),ini=num($('#pmIni').value);
       if(!(sal>0))return toast('Informe quanto você ganha por mês');
       if(contasTodas().some(x=>x.toLowerCase()===nome.toLowerCase()))return toast('Já existe uma conta com esse nome');
-      const info={tipo:'meta',modelo:'pedemeia',salario:Math.round(sal*100)/100,meses:pmMeses,alvo:Math.round(sal*pmMeses*100)/100,emoji:'🧦',motivo:`Poder ficar ${pmMeses} meses sem salário`,...(ap>0?{aporte:Math.round(ap*100)/100}:{}),...($('#pmPrazo').value?{prazo:$('#pmPrazo').value}:{}),...(r>0?{rende:r}:{})};
+      const info={tipo:'meta',modelo:'pedemeia',salario:Math.round(sal*100)/100,meses:pmMeses,alvo:Math.round(sal*pmMeses*100)/100,emoji:'🧦',motivo:`Poder ficar ${pmMeses} meses sem salário`,...(ap>0?{aporte:Math.round(ap*100)/100}:{}),...($('#pmPrazo').value?{prazo:$('#pmPrazo').value}:{}),...(r>0?{rendeCdi:r}:{})};
       CFG.contasInfo={...(CFG.contasInfo||{}),[nome]:info};CFG.contas=[...(CFG.contas||[]).filter(x=>x!==nome),nome];CFG.saldos={...garantirSaldos(),[nome]:ini>0?Math.round(ini*100)/100:0};recalcSaldo();
       ov.remove();await db.doc('cfg/geral').set({...CFG});render();toast('Pé de meia criado');setTimeout(()=>abrirMeta(nome),300);return}
     let pmUpd=null;if(modo==='pm-ed'){const ns=num($('#pmSalEd').value);if(!(ns>0))return toast('Informe quanto você ganha por mês');pmUpd={salario:Math.round(ns*100)/100,meses:pmMeses};$('#mtAlvo').value=(ns*pmMeses).toFixed(2).replace('.',',')}
     const nome=novo?$('#mtNome').value.trim().replace(/\s+/g,' '):c,alvo=num($('#mtAlvo').value);
     if(!nome)return toast('Dê um nome para a meta');if(!(alvo>0))return toast('Informe quanto quer juntar');
     if(novo&&contasTodas().some(x=>x.toLowerCase()===nome.toLowerCase()))return toast('Já existe uma conta com esse nome');
-    const rende=num($('#mtRende').value),old0=(CFG.contasInfo||{})[nome]||{},info={...(old0.modelo?{modelo:old0.modelo,salario:old0.salario,meses:old0.meses}:{}),...(num($('#mtAp').value)>0?{aporte:Math.round(num($('#mtAp').value)*100)/100}:{}),...(pmUpd||{}),...(pmUpd?{motivo:`Poder ficar ${pmUpd.meses} meses sem salário`}:{}),tipo:'meta',alvo:Math.round(alvo*100)/100,emoji:$('#mtEmo').value.trim()||'🎯',...($('#mtPrazo').value?{prazo:$('#mtPrazo').value}:{}),...($('#mtMot').value.trim()?{motivo:$('#mtMot').value.trim()}:{}),...(rende>0?{rende}:{})};
+    const rende=num($('#mtRende').value),old0=(CFG.contasInfo||{})[nome]||{},info={...(old0.modelo?{modelo:old0.modelo,salario:old0.salario,meses:old0.meses}:{}),...(num($('#mtAp').value)>0?{aporte:Math.round(num($('#mtAp').value)*100)/100}:{}),...(pmUpd||{}),...(pmUpd?{motivo:`Poder ficar ${pmUpd.meses} meses sem salário`}:{}),tipo:'meta',alvo:Math.round(alvo*100)/100,emoji:$('#mtEmo').value.trim()||'🎯',...($('#mtPrazo').value?{prazo:$('#mtPrazo').value}:{}),...($('#mtMot').value.trim()?{motivo:$('#mtMot').value.trim()}:{}),...(rende>0?{rendeCdi:rende}:{})};
     if(pmUpd&&(!info.motivo||/^Poder ficar \d+ meses sem salário$/.test(info.motivo)))info.motivo=`Poder ficar ${pmUpd.meses} meses sem salário`;
     CFG.contasInfo={...(CFG.contasInfo||{}),[nome]:info};
     let jaMsg='';if(!novo&&$('#mtJa')&&$('#mtJa').value.trim()!==''){const ja=Math.round((num($('#mtJa').value)||0)*100)/100;if(ja<0)return toast('O valor guardado não pode ser negativo');if(Math.abs(ja-saldoDe(c))>.004){CFG.saldos={...garantirSaldos(),[c]:ja};recalcSaldo();jaMsg=' · guardado: '+brl(ja)}}
