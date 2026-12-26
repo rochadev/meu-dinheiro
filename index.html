@@ -3413,12 +3413,12 @@ function ajustaForm(t,rapido){
   cancel.style.display='none';save.before(voltar);p2.appendChild(acts);
   const passo=n=>{p1.hidden=n!==1;p2.hidden=n!==2;h3.innerHTML=`Novo lançamento <span class="v2step">${n} de 2</span>`;
     if(n===2){const r=repAt(),nP=sh.querySelector('#fN')?.value;
-      resumo.innerHTML=`<span><small>${tipoAt()==='r'?'Receita':'Despesa'} · ${r==='p'?`parcelada em ${nP||2}x`:r==='f'?'fixa todo mês':'única'}</small><b class="${tipoAt()==='r'?'pos':'neg'}">${brl(num(s||'0')||0)}</b></span><span class="ed">${svg('pencil')}Alterar</span>`;
+      resumo.innerHTML=`<span><small>${tipoAt()==='r'?'Receita':'Despesa'} · ${r==='p'?`parcelada em ${nP||2}x`:r==='f'?'fixa todo mês':'única'}</small><b class="${tipoAt()==='r'?'pos':'neg'}">${brl(((+s||0)/100)||0)}</b></span><span class="ed">${svg('pencil')}Alterar</span>`;
       desenhaChips();upPg()}
     sh.scrollTop=0};
   sh.addEventListener('click',e=>{const b=e.target.closest('[data-v2n]');if(!b)return;const n=b.dataset.v2n;
     if(n==='x'){closeForm();return}
-    if(n==='2'&&!(num(s||'0')>0)){toast('Digite o valor');return}
+    if(n==='2'&&!(((+s||0)/100)>0)){toast('Digite o valor');return}
     passo(+n)});
   // categorias
   const selCats=()=>sh._cats||[];
