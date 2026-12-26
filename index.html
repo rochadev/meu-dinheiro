@@ -2863,6 +2863,12 @@ async function estenderFixas(){
 }
 // ---------- novidades por versão
 const NOVIDADES=[
+  {v:'2.1.2',data:'26/12/2026',itens:[
+    ['🎯','<b>Metas mais flexíveis</b>: em Editar meta, mude quanto vai guardar por mês e corrija quanto já tem guardado. O app recalcula na hora quando você chega lá.'],
+    ['📈','<b>Rendimento em % do CDI</b>: informe o rendimento como aparece no banco (ex.: 100% do CDI) para a previsão da meta ficar certa.'],
+    ['📊','<b>Atividade do mês no Painel</b>: o calendário saiu da tela inicial e virou um bloco do Painel, que você pode mover ou esconder.'],
+    ['🏷','<b>Nova categoria no lançamento</b>: crie uma categoria direto no lançamento rápido, pelo botão + Nova.'],
+    ['✍','<b>Correção</b>: o resumo do lançamento rápido mostrava o valor errado depois de digitar. O valor salvo sempre esteve certo.']]},
   {v:'2.1.1',data:'25/12/2026',itens:[
     ['🎨','<b>Cor de destaque</b>: no estilo Blocos, escolha a cor que aparece no menu, nos botões e nos destaques: verde-limão, roxo, purple, rosa, azul escuro, azul claro, verde claro, amarelo ou vermelho. Fica em Ajustes → Estilo do app.'],
     ['🐷','<b>Pé de meia</b>: ao criar uma meta, escolha o modelo Pé de meia. Diga quanto ganha e quantos meses quer guardar (o padrão é 6), e o app calcula o valor e em quanto tempo você chega lá.'],
@@ -2987,7 +2993,7 @@ function checarNovidades(){
   setTimeout(()=>abrirNovidades(vista||NOVIDADES[1]?.v),600);
 }
 // ---------- sobre
-const APP_VER='2.1.1',APP_VERSAO=APP_VER;{const vt=document.getElementById('verTag');if(vt)vt.textContent='v'+APP_VER;document.querySelectorAll('.vtxt').forEach(x=>x.textContent=APP_VERSAO)}
+const APP_VER='2.1.2',APP_VERSAO=APP_VER;{const vt=document.getElementById('verTag');if(vt)vt.textContent='v'+APP_VER;document.querySelectorAll('.vtxt').forEach(x=>x.textContent=APP_VERSAO)}
 function abrirSobre(){Testers.atualizar();
   document.querySelectorAll('.ov.sobre-ov').forEach(x=>x.remove());
   const ov=document.createElement('div');ov.className='ov ov2 open sobre-ov';
