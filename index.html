@@ -1082,10 +1082,11 @@ function editarConta(velha){
     CFG.contas=lista;CFG.contasInfo={...(CFG.contasInfo||{}),[final]:{tipo,...(res?{reserva:true}:{})}};recalcSaldo();
     ov.remove();
     try{
+      const alvo={contas:CFG.contas,saldos:CFG.saldos,contasInfo:CFG.contasInfo,contasOcultas:CFG.contasOcultas};await salvarCfg();
       if(!novo&&final!==velha){for(const t of usados)await db.doc('tx/'+t.id).update({conta:final});
         for(const t of TX.filter(x=>x.destino===velha))await db.doc('tx/'+t.id).update({destino:final});
         for(const t of TX.filter(x=>x.contaPag===velha))await db.doc('tx/'+t.id).update({contaPag:final})}
-      await salvarCfg();toast(novo?'Conta criada':final!==velha?`Conta renomeada (${usados.length} lançamentos)`:'Conta salva');
+      Object.assign(CFG,alvo);recalcSaldo();await salvarCfg();toast(novo?'Conta criada':final!==velha?`Conta renomeada (${usados.length} lançamentos)`:'Conta salva');
     }catch(err){toast('Erro ao salvar: '+(err.code||err.message))}
   };
 }
