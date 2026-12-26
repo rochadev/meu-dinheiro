@@ -1718,6 +1718,7 @@ function detMes(k,tipo){
   return {t:`${r?'Receitas':'Despesas'} de ${monthLabel(k)}`,h:`<div class="v ${r?'pos':'neg'}" style="font-size:26px;font-weight:800">${brl(tot)}</div>
     <div class="s" style="margin:4px 0 8px">${nO} <b>${brl(so)}</b> · ${nP} <b>${brl(sp)}</b></div>
     <div class="bar"><i style="width:${pct}%"></i></div>
+    ${(()=>{if(r)return '';const ad=TX.filter(t=>t.adiant&&t.status!=='pago'&&ym(t.d)===k),sa=sum(ad);return sa>.004?`<div class="s" style="margin:8px 0 0">💳 <b>${brl(sa)}</b> já adiantado${ad.length>1?'s':''} no cartão · falta <b class="neg">${brl(Math.max(0,sp-sa))}</b></div>`:''})()}
     ${l.length?bloco(nP,pend,sp)+bloco(nO,ok,so):`<div class="empty" style="padding:16px">Nenhuma ${r?'receita':'despesa'} neste mês.</div>`}`};
 }
 const DETX={mesr:k=>detMes(k,'r'),mesd:k=>detMes(k,'d'),dia:d=>detDia(d)};
