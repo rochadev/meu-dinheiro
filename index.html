@@ -693,7 +693,7 @@ const catsSoma=t=>{const l=catsDe(t);return l.length?l:['Sem categoria']};
 function somaCats(list,f=t=>t.valor){const c={};list.forEach(t=>catsSoma(t).forEach(k=>c[k]=(c[k]||0)+f(t)));return c}
 const temCat=(t,c)=>t.tipo!=='t'&&catsSoma(t).some(x=>catKey(x)===catKey(c));
 function catCanon(c){c=String(c||'').trim().replace(/\s+/g,' ');if(!c)return c;const ex=cats().find(x=>catKey(x)===catKey(c));return ex||c.charAt(0).toUpperCase()+c.slice(1)}
-function contasTodas(){const s=new Set([...(CFG.contas||[]),...TX.filter(t=>!t.cartao).map(t=>t.conta).filter(Boolean)]);return [...s].filter(c=>!cartoesTodos().some(k=>k.nome===c))}
+function contasTodas(){const s=new Set([...(CFG.contas||[]),...TX.filter(t=>!t.cartao).map(t=>t.conta).filter(Boolean)]);return [...s].filter(c=>(CFG.contas||[]).includes(c)||!cartoesTodos().some(k=>k.nome===c))}
 function contas(){const oc=CFG.contasOcultas||[];return contasTodas().filter(c=>!oc.includes(c))}
 const TIPOS_CONTA=[['banco','🏦','Conta bancária'],['carteira','👛','Carteira / dinheiro'],['poupanca','🐷','Poupança'],['invest','📈','Investimento'],['meta','🎯','Objetivo (meta)'],['outra','💼','Outra']];
 const tipoConta=c=>(CFG.contasInfo||{})[c]?.tipo||(/carteira|dinheiro|esp[eé]cie/i.test(c)?'carteira':/poupan/i.test(c)?'poupanca':'banco');
@@ -1064,8 +1064,7 @@ function editarConta(velha){
     if(op==='arq'){CFG.contas=lista;if(!arq&&Math.abs(saldoDe(velha))>.004){toast('Essa conta ainda tem saldo. Transfira ou zere antes de inativar');return}CFG.contasOcultas=arq?oc.filter(c=>c!==velha):[...oc,velha];if(!arq&&contas()[0]===velha){lista=[...lista.filter(c=>c!==velha),velha];CFG.contas=lista}recalcSaldo();ov.remove();await salvarCfg();toast(arq?'Conta reativada':'Conta inativada');return}
     const nome=inp.value.trim().replace(/\s+/g,' ');
     if(!nome){av.textContent='Informe um nome.';return}
-    if(cartoesTodos().some(k=>k.nome.toLowerCase()===nome.toLowerCase())){av.textContent='Já existe um cartão com esse nome.';return}
-    const dup=contasTodas().find(c=>c.toLowerCase()===nome.toLowerCase()&&c!==velha);
+        const dup=contasTodas().find(c=>c.toLowerCase()===nome.toLowerCase()&&c!==velha);
     if(dup&&novo){av.textContent='Já existe uma conta com esse nome.';return}
     if(dup&&!confirm(`Já existe “${dup}”. Juntar “${velha}” com ela? Os ${usados.length} lançamentos passam para “${dup}”.`))return;
     const final=dup||nome;
