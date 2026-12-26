@@ -1233,6 +1233,7 @@ function editarMeta(c){
     <div id="livreBox">
     <div style="display:flex;gap:10px"><div style="width:84px"><label>Ícone</label><input id="mtEmo" value="${esc(i.emoji||'🎯')}" maxlength="4" style="text-align:center;font-size:22px"></div><div style="flex:1"><label>Nome</label><input id="mtNome" value="${novo?'':esc(c)}" placeholder="Ex.: Carro novo" ${novo?'':'disabled'}></div></div>
     <div id="mtAlvoW" ${!novo&&i.modelo==='pedemeia'?'hidden':''}><label>Quanto você quer juntar</label><input id="mtAlvo" inputmode="decimal" placeholder="Ex.: 30.000,00" value="${i.alvo?String(i.alvo).replace('.',','):''}"></div>
+    ${novo?'':`<label>Quanto já tem guardado hoje</label><input id="mtJa" inputmode="decimal" value="${saldoDe(c).toFixed(2).replace('.',',')}"><div class="s" style="margin-top:4px">Corrija aqui se o valor estiver errado. Para tirar dinheiro de uma conta e guardar, use o botão Guardar na meta.</div>`}
     <label>Quanto vai guardar por mês</label><input id="mtAp" inputmode="decimal" placeholder="Ex.: 300,00" value="${i.aporte?String(i.aporte).replace('.',','):''}">
     <div class="mt-res" id="mtRes"><small>Você chega lá em</small><b>—</b></div>
     <label>Até quando (opcional)</label><input id="mtPrazo" type="month" value="${i.prazo||''}">
@@ -1256,7 +1257,7 @@ function editarMeta(c){
   const edCalc=()=>{const box=$q('#mtRes');if(!box)return;const pm=modo==='pm-ed';let alvo;
     if(pm){const sal=num($q('#pmSalEd').value)||0;alvo=sal*pmMeses;$q('#pmMv').textContent=pmMeses+(pmMeses===1?' mês':' meses');$q('#pmAlvoEd').textContent=brl(alvo);$q('#pmFormEd').textContent=sal?`${pmMeses} × ${brl(sal)}`:'informe o salário';$q('#mtAlvo').value=alvo?alvo.toFixed(2).replace('.',','):''}
     else alvo=num($q('#mtAlvo').value)||0;
-    const ap=num($q('#mtAp').value)||0,ini=novo?(num($q('#mtIni')?.value)||0):saldoDe(c),r=(num($q('#mtRende').value)||0)/100,pz=$q('#mtPrazo').value;
+    const ap=num($q('#mtAp').value)||0,ini=novo?(num($q('#mtIni')?.value)||0):(($q('#mtJa')&&$q('#mtJa').value.trim()!=='')?num($q('#mtJa').value)||0:saldoDe(c)),r=(num($q('#mtRende').value)||0)/100,pz=$q('#mtPrazo').value;
     let s=ini,n=0;if(alvo>0&&ap>0)while(s<alvo-.5&&n<600){n++;s=s*(1+r)+ap}
     const quando=!(alvo>0)?'—':ini>=alvo?'meta já atingida':!(ap>0)?'informe quanto vai guardar':n>=600?'mais de 50 anos':(()=>{const a=Math.floor(n/12),m=n%12;return (a?a+(a>1?' anos':' ano'):'')+(a&&m?' e ':'')+(m?m+(m>1?' meses':' mês'):'')+' · '+mesNome(ymMais(n))})();
     const k=pz?ymDiff(ym(todayStr()),pz):0,prec=k>0&&alvo>ini?(r>0?(alvo-ini*Math.pow(1+r,k))*r/(Math.pow(1+r,k)-1):(alvo-ini)/k):0;
@@ -1286,8 +1287,9 @@ function editarMeta(c){
     const rende=num($('#mtRende').value),old0=(CFG.contasInfo||{})[nome]||{},info={...(old0.modelo?{modelo:old0.modelo,salario:old0.salario,meses:old0.meses}:{}),...(num($('#mtAp').value)>0?{aporte:Math.round(num($('#mtAp').value)*100)/100}:{}),...(pmUpd||{}),...(pmUpd?{motivo:`Poder ficar ${pmUpd.meses} meses sem salário`}:{}),tipo:'meta',alvo:Math.round(alvo*100)/100,emoji:$('#mtEmo').value.trim()||'🎯',...($('#mtPrazo').value?{prazo:$('#mtPrazo').value}:{}),...($('#mtMot').value.trim()?{motivo:$('#mtMot').value.trim()}:{}),...(rende>0?{rende}:{})};
     if(pmUpd&&(!info.motivo||/^Poder ficar \d+ meses sem salário$/.test(info.motivo)))info.motivo=`Poder ficar ${pmUpd.meses} meses sem salário`;
     CFG.contasInfo={...(CFG.contasInfo||{}),[nome]:info};
+    let jaMsg='';if(!novo&&$('#mtJa')&&$('#mtJa').value.trim()!==''){const ja=Math.round((num($('#mtJa').value)||0)*100)/100;if(ja<0)return toast('O valor guardado não pode ser negativo');if(Math.abs(ja-saldoDe(c))>.004){CFG.saldos={...garantirSaldos(),[c]:ja};recalcSaldo();jaMsg=' · guardado: '+brl(ja)}}
     if(novo){CFG.contas=[...(CFG.contas||[]).filter(x=>x!==nome),nome];const ini=num($('#mtIni').value);CFG.saldos={...garantirSaldos(),[nome]:ini>0?Math.round(ini*100)/100:0};recalcSaldo()}
-    ov.remove();await db.doc('cfg/geral').set({...CFG});render();toast(novo?'Meta criada 🎯':'Meta atualizada');if(novo)setTimeout(()=>abrirMeta(nome),300)};
+    ov.remove();await db.doc('cfg/geral').set({...CFG});render();toast(novo?'Meta criada 🎯':'Meta atualizada'+jaMsg);if(novo)setTimeout(()=>abrirMeta(nome),300)};
 }
 
 // renda média para sugestão do pé de meia: categoria de salário, se houver; senão todas as receitas (sem transferências), meses fechados recentes
