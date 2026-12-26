@@ -3429,8 +3429,14 @@ function ajustaForm(t,rapido){
   const freq=()=>{const lim=addMonths(todayStr(),-6),cnt={};TX.forEach(x=>{if(x.tipo!==tipoAt()||x.d<lim||!x.cat)return;const k=catCanon(x.cat);cnt[k]=(cnt[k]||0)+1});
     let L=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);cats(tipoAt()).forEach(c=>{if(!L.includes(c))L.push(c)});return L.slice(0,8)};
   const desenhaChips=()=>{const cur=selCats();const L=freq();cur.forEach(c=>{if(!L.some(x=>catKey(x)===catKey(c)))L.unshift(c)});
-    chips.innerHTML=L.map(c=>`<button type="button" class="v2chip ${cur.some(x=>catKey(x)===catKey(c))?'on':''}" data-qc="${esc(c)}">${esc(c)}</button>`).join('')+`<button type="button" class="v2chip all" data-qall>${svg('grid').replace('<svg','<svg width="15" height="15"')}${sh.classList.contains('v2full')?'Fechar':'Todas'}</button>`};
-  chips.onclick=e=>{const b=e.target.closest('[data-qc]');if(b){escolhe(b.dataset.qc);return}if(e.target.closest('[data-qall]')){sh.classList.toggle('v2full');desenhaChips();if(sh.classList.contains('v2full'))setTimeout(()=>inpC.focus(),50)}};
+    chips.innerHTML=L.map(c=>`<button type="button" class="v2chip ${cur.some(x=>catKey(x)===catKey(c))?'on':''}" data-qc="${esc(c)}">${esc(c)}</button>`).join('')+`<button type="button" class="v2chip all" data-qall>${svg('grid').replace('<svg','<svg width="15" height="15"')}${sh.classList.contains('v2full')?'Fechar':'Todas'}</button><button type="button" class="v2chip all" data-qnova>+ Nova</button>`};
+  chips.onclick=e=>{const b=e.target.closest('[data-qc]');if(b){escolhe(b.dataset.qc);return}
+    if(e.target.closest('[data-qnova]')){chips.innerHTML=`<div class="v2nova"><input id="qNova" maxlength="40" placeholder="Nome da nova categoria" autocomplete="off"><button type="button" class="v2chip on" data-qnovaok>Criar</button><button type="button" class="v2chip" data-qnovax>Cancelar</button></div><div class="v2novah" id="qNovaH"></div>`;const i=chips.querySelector('#qNova');setTimeout(()=>i.focus(),30);
+      i.oninput=()=>{const v=i.value.trim(),ex=v&&cats(tipoAt()).find(c=>catKey(c)===catKey(v));chips.querySelector('#qNovaH').textContent=!v?'':ex?`Já existe “${ex}”. Tocar em Criar vai usar ela.`:`Nova categoria “${v}”. Ela é salva junto com o lançamento.`};
+      i.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();chips.querySelector('[data-qnovaok]').click()}};return}
+    if(e.target.closest('[data-qnovax]')){desenhaChips();return}
+    if(e.target.closest('[data-qnovaok]')){const v=(chips.querySelector('#qNova').value||'').trim().replace(/\s+/g,' ');if(!v){toast('Digite o nome da categoria');return}const ex=cats(tipoAt()).find(c=>catKey(c)===catKey(v));const c=ex||v.charAt(0).toUpperCase()+v.slice(1);
+      if(!selCats().some(x=>catKey(x)===catKey(c)))escolhe(c);else desenhaChips();toast(ex?`Categoria “${c}” selecionada`:`Categoria “${c}” criada`);return}if(e.target.closest('[data-qall]')){sh.classList.toggle('v2full');desenhaChips();if(sh.classList.contains('v2full'))setTimeout(()=>inpC.focus(),50)}};
   const sugere=()=>{const n=norm(desc.value).trim();sug.classList.remove('show');if(n.length<3)return;
     const hist=TX.filter(x=>x.cat&&x.tipo===tipoAt());let m=hist.filter(x=>norm(x.desc).trim()===n);
     if(!m.length){const w=n.split(/\s+/)[0];if(w.length>=4)m=hist.filter(x=>norm(x.desc).startsWith(w))}
@@ -3706,6 +3712,7 @@ html:not(.tema-roxo) .v2m-dock em{background:#fff;color:#191826;box-shadow:none}
 html:not(.tema-roxo) .v2m-chip.on{background:var(--accent);color:var(--on-accent)}
 html:not(.tema-roxo) .v2m-sw{background:var(--accent)}
 html:not(.tema-roxo) .tema-seg{background:transparent;padding:0;gap:6px}html:not(.tema-roxo) .tema-seg button{background:var(--field);border-radius:22px;padding:11px 6px;font-weight:700}html:not(.tema-roxo) .tema-seg button.on{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.v2nova{display:flex;gap:6px;width:100%;align-items:center}.v2nova input{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--field,#efebe2);color:inherit}.v2novah{width:100%;font-size:12px;color:var(--muted);margin-top:4px}
 .v2ac{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 4px;margin-top:10px}.v2ac button{background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--ink)}.v2ac i{width:38px;height:38px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}.v2ac button.on i{box-shadow:0 0 0 2.5px var(--bg),0 0 0 5px var(--ink)}.v2ac small{font-size:11px;font-weight:700;text-align:center;line-height:1.15}
 .v2est{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .v2est button{border:2px solid transparent;border-radius:20px;padding:10px;background:var(--field);cursor:pointer;text-align:left;color:var(--ink)}
