@@ -2464,49 +2464,41 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-nome]')){e.prev
 // ---------- telemetria (só no app Android, quando window.MD_TELE existe). Não envia valores nem descrições.
 const TELE={
   ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}},
-  fila(){try{return JSON.parse(this.ls('md_tele_q')||'[]')}catch{return []}},
-  async info(){
-    if(this._i)return this._i;let i={fabricante:'',modelo:'',android:''},id=this.ls('md_tele_id');
-    try{const D=window.Capacitor?.Plugins?.Device;if(D){const x=await D.getInfo();i={fabricante:x.manufacturer||'',modelo:x.model||'',android:(x.platform==='android'?'Android ':'')+(x.osVersion||'')};
-      if(!id){const g=await D.getId().catch(()=>null);if(g?.identifier)id='and-'+g.identifier}}}catch{}
-    if(!id)id='md-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-    this.ls('md_tele_id',id);return this._i={...i,id};
-  },
-  async registrar(evento){
-    if(!window.MD_TELE&&!window.MD_TELE_WEB)return;
-    try{const i=await this.info(),inst=this.ls('md_inst')||new Date().toISOString();this.ls('md_inst',inst);
-      const q=this.fila();q.push(window.MD_TELE?{evento,...i,nome:CFG.nome||'',versao:APP_VER,instaladoEm:inst,em:new Date().toISOString(),
-        lancamentos:TX.length,contas:contas().length,cartoes:cartoesTodos().length}:{evento,id:i.id,nome:CFG.nome||'',versao:APP_VER,instaladoEm:inst,em:new Date().toISOString()});
-      this.ls('md_tele_q',JSON.stringify(q.slice(-50)));this.enviar()}catch{}
+  fila(){try{return JSON.parse(this.ls('md_uso_q')||'[]')}catch{return []}},
+  uid(){let id=this.ls('md_uso_id');if(!id){const o=this.ls('md_tele_id');id=o&&/^md-[a-z0-9]{6,30}$/.test(o)?o:'md-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);this.ls('md_uso_id',id)}return id},
+  registrar(evento){
+    if(!window.MD_TELE_WEB)return;
+    try{const inst=this.ls('md_inst')||new Date().toISOString();this.ls('md_inst',inst);
+      const q=this.fila();q.push({evento,id:this.uid(),nome:CFG.nome||'',versao:APP_VER,origem:window.MD_APK?'apk':'web',instaladoEm:inst,em:new Date().toISOString()});
+      this.ls('md_uso_q',JSON.stringify(q.slice(-30)));this.enviar()}catch{}
   },
   async enviar(){
-    const T=window.MD_TELE||window.MD_TELE_WEB;if(!T||this._env)return;const q=this.fila();if(!q.length)return;this._env=true;
-    try{const r=await fetch(T.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(window.MD_TELE?{token:T.token,eventos:q}:{eventos:q})});
-      const j=await r.json().catch(()=>null);if(j&&j.ok){const rest=this.fila().slice(q.length);this.ls('md_tele_q',JSON.stringify(rest))}}catch{}
+    const T=window.MD_TELE_WEB;if(!T||this._env)return;const q=this.fila();if(!q.length)return;this._env=true;
+    try{const r=await fetch(T.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({eventos:q})});
+      const j=await r.json().catch(()=>null);if(j&&j.ok){const rest=this.fila().slice(q.length);this.ls('md_uso_q',JSON.stringify(rest))}}catch{}
     this._env=false;
   },
   inicio(){
-    if(!window.MD_TELE&&!window.MD_TELE_WEB)return;
+    if(!window.MD_TELE_WEB)return;
+    try{localStorage.removeItem('md_tele_q')}catch{}
     const ant=this.ls('md_tele_ver');
     this.registrar(!this.ls('md_inst')?'instalou':ant&&ant!==APP_VER?'atualizou':'abriu');this.ls('md_tele_ver',APP_VER);
     let oculto=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)oculto=Date.now();else if(oculto&&Date.now()-oculto>30*60000)this.registrar('abriu')});
     window.addEventListener('online',()=>this.enviar());
   }
 };
-
 // ---------- política de privacidade
 function abrirPrivacidade(){
   const web=!!window.MD_WEB,apk=!!window.MD_APK,local=!!window.MD_LOCAL;
   const ov=document.createElement('div');ov.className='ov ov2 open';
-  const env=apk?`<li>Seu <b>nome</b> (o que você digitou no app)</li><li>Um <b>código do aparelho</b>, para não contar a mesma pessoa duas vezes</li><li><b>Marca e modelo</b> do celular e <b>versão do Android</b></li><li><b>Versão do app</b> e as <b>datas</b> de instalação, atualização e abertura</li><li><b>Quantos</b> lançamentos, contas e cartões existem (só o número)</li>`
-    :web?`<li>Seu <b>nome</b> (o que você digitou no app)</li><li>Um <b>código aleatório</b> criado pelo app, para não contar a mesma pessoa duas vezes</li><li><b>Versão do app</b> e as <b>datas</b> do primeiro acesso e das aberturas</li>`:'';
+  const env=(apk||web)?`<li>Seu <b>nome</b> (o que você digitou no app)</li><li>Um <b>código aleatório</b> criado pelo app, para não contar a mesma pessoa duas vezes</li><li><b>Versão do app</b>, se é o app Android ou a versão web, e as <b>datas</b> do primeiro acesso e das aberturas</li>`:'';
   ov.innerHTML=`<div class="sheet priv"><h3>Política de privacidade</h3>
     <div class="s" style="margin-bottom:10px">Atualizada em 29/12/2026 · Meu Dinheiro, desenvolvido por Bruno Rocha</div>
     <h4>Seus dados financeiros</h4>
     <p>${local?'Lançamentos, contas, cartões, metas, categorias e valores ficam <b>somente neste aparelho</b>. Eles não são enviados para nenhum servidor, e ninguém além de você tem acesso a eles.':'Seus lançamentos ficam guardados no armazenamento do app, na sua conta.'}</p>
     ${env?`<h4>O que é enviado ao desenvolvedor</h4><p>Para saber quantas pessoas usam o app, ele envia apenas:</p><ul>${env}</ul>
     <p>Essas informações vão para uma planilha privada do desenvolvedor e servem só para acompanhar o uso. Não são vendidas, nem compartilhadas, nem usadas para propaganda.</p>
-    <h4>O que nunca é enviado</h4><ul><li>Valores, saldos, descrições, categorias e nomes de contas</li><li>Arquivos de extrato ou fatura que você importa (são lidos só no aparelho)</li><li>Localização, contatos, fotos ou qualquer outro dado do celular</li></ul>`:''}
+    <h4>O que nunca é enviado</h4><ul><li>Valores, saldos, descrições, categorias e nomes de contas</li><li>Arquivos de extrato ou fatura que você importa (são lidos só no aparelho)</li><li>Marca, modelo, localização, contatos, fotos ou qualquer outro dado do celular</li></ul>`:''}
     ${apk?`<h4>Atualizações</h4><p>Ao abrir, o app consulta meudinheiro.dev.br para saber se há versão nova. Nessa consulta nenhum dado seu é enviado.</p>`:''}
     ${web?`<h4>Hospedagem</h4><p>A versão web fica hospedada no GitHub Pages. Como todo site, o serviço de hospedagem pode registrar dados técnicos de acesso, como o endereço IP, conforme a política do GitHub.</p>`:''}
     <h4>Seus direitos</h4><p>Você pode pedir a qualquer momento para ver ou apagar as informações enviadas, falando com o desenvolvedor. Para apagar tudo o que está no aparelho, use a opção de apagar dados em Ajustes ou desinstale o app.</p>
@@ -2886,7 +2878,9 @@ async function estenderFixas(){
 // ---------- novidades por versão
 const NOVIDADES=[
   {v:'2.1.4',data:'29/12/2026',itens:[
-    ['🔒','<b>Política de privacidade</b>: no fim de Ajustes e no Sobre, explica o que fica só no seu aparelho e o que o app envia.']]},
+    ['🔒','<b>Política de privacidade</b>: no fim de Ajustes e no Sobre, explica o que fica só no seu aparelho e o que o app envia.'],
+    ['🛡','<b>Mais privacidade</b>: o app agora envia ao desenvolvedor só o seu nome e as datas de uso, para saber quantas pessoas usam. Marca e modelo do celular não são mais enviados.'],
+    ['📲','<b>Instalar ficou mais claro</b> na versão web: no Android, o botão baixa o app direto, com o passo a passo; no iPhone, mostra como pôr na tela de início.']]},
   {v:'2.1.3',data:'26/12/2026',itens:[
     ['⬇','<b>Atualização pelo próprio app</b> (Android): quando sair uma versão nova, o app avisa ao abrir e baixa o arquivo direto, é só instalar por cima. Também dá para procurar em Mais → Procurar atualização.']]},
   {v:'2.1.2',data:'26/12/2026',itens:[
@@ -3026,7 +3020,7 @@ function abrirSobre(){Testers.atualizar();
   ov.innerHTML=`<div class="sheet sobre nomask"><div class="logo">R$</div><h2>Meu Dinheiro</h2><div class="ver">Versão ${APP_VERSAO}</div>
     <div class="tx"><p>Controle de despesas e receitas com foco em <b>previsibilidade</b>: o que entra, o que sai, o que ainda vai vencer e quando sobra dinheiro de verdade.</p>
     <p>Lançamentos únicos, parcelados e fixos, painel com indicadores, previsão de saldo, acompanhamento de parcelas e categorias.</p>
-    ${window.MD_LOCAL?`<p>🔒 Seus lançamentos ficam guardados <b>somente neste aparelho</b>, sem login. Use o backup em Ajustes para não perdê-los.</p>${window.MD_TELE?'<p style="font-size:13px;color:var(--muted)">📡 Durante os testes, o app envia ao desenvolvedor só dados de uso: seu nome, modelo do celular, versão do app, datas de instalação e abertura e quantos lançamentos, contas e cartões existem. Nenhum valor ou descrição é enviado.</p>':''}`:''}
+    ${window.MD_LOCAL?`<p>🔒 Seus lançamentos ficam guardados <b>somente neste aparelho</b>, sem login. Use o backup em Ajustes para não perdê-los.</p>${window.MD_TELE_WEB?'<p style="font-size:13px;color:var(--muted)">Para saber quantas pessoas usam, o app envia ao desenvolvedor só o seu nome, a versão e as datas de uso. Nenhum valor, descrição ou dado do celular é enviado.</p>':''}`:''}
     <p style="color:var(--muted);font-size:13px">Sugestões e problemas encontrados são sempre muito bem-vindos.</p></div>
     <div class="por">Desenvolvido por <b>Bruno Rocha</b></div>
     <div style="text-align:center;margin:6px 0 2px"><a href="#" data-priv style="font-size:13px;color:var(--muted);text-decoration:underline">Política de privacidade</a></div>
