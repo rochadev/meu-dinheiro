@@ -3197,7 +3197,7 @@ body.selon .tabs-dock .fab{display:none}
 .v2steps .k2{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:7px;background:var(--field);font-weight:650;white-space:nowrap}.v2steps .k2 svg{width:14px;height:14px}
 .v2link svg{width:18px;height:18px;flex:none}
 .v2link{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--field);font-weight:650;font-size:14px;word-break:break-all;color:var(--accent);text-decoration:none}
-.v2os{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--field);margin-top:10px}.v2os button{flex:1;border:0;background:transparent;padding:8px;border-radius:10px;font-weight:650;color:var(--muted);cursor:pointer}.v2os button.on{background:var(--solid);color:var(--ink);box-shadow:0 1px 3px rgba(22,20,46,.12)}
+.v2os{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--field);margin-top:10px}.v2alerta{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:12px;border-radius:14px;background:color-mix(in srgb,#e5484d 12%,var(--solid));color:var(--ink);font-size:14px;line-height:1.45}.v2alerta svg{width:20px;height:20px;flex:none;color:#c62a2f;margin-top:1px}#v2apk{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}#v2apk svg{width:18px;height:18px}.v2os button{flex:1;border:0;background:transparent;padding:8px;border-radius:10px;font-weight:650;color:var(--muted);cursor:pointer}.v2os button.on{background:var(--solid);color:var(--ink);box-shadow:0 1px 3px rgba(22,20,46,.12)}
 </style>
 <script id="v2-layer">
 (()=>{
@@ -3300,7 +3300,7 @@ function renderMais(v){
   const it=(k,i,t,s)=>`<button class="v2li" data-v2m="${k}"><span class="ic">${ic(i)}</span><span><b>${t}</b><small>${s}</small></span><span class="ch">${ic('right')}</span></button>`;
   v.innerHTML=`<div class="v2tit">Mais</div>
   <div class="card v2list">${it('prev','trend','Previsão','Saldo e sobra dos próximos 12 meses')}${it('parc','layers','Parcelas e dívidas','Quanto falta pagar e quando acaba')}${it('cat','pie','Categorias','Para onde vai o dinheiro, mês a mês')}${it('imp','download','Importar extrato','Arquivo OFX ou CSV do seu banco')}</div>
-  <div class="card v2list">${it('painel','sliders','Editar painel','Escolha e ordene os gráficos e indicadores')}${it('cfg','settings','Ajustes','Nome, aparência, backup e dados')}${it('tour','sparkles','Conheça a 2.0','Um tour rápido pelo que mudou')}${it('nov','receipt','Novidades','Histórico do que mudou em cada versão')}${window.MD_WEB&&!ehStandalone()?it('inst','download','Usar como app','Como adicionar à tela de início'):''}${window.MD_APK?it('web','link','Usar no iPhone ou computador','Versão web e como levar seus dados'):''}${window.MD_APK?it('upd','download','Procurar atualização','Você está na versão '+APP_VERSAO):''}${it('sobre','info','Sobre o app','Meu Dinheiro · versão '+APP_VERSAO)}</div>`;
+  <div class="card v2list">${it('painel','sliders','Editar painel','Escolha e ordene os gráficos e indicadores')}${it('cfg','settings','Ajustes','Nome, aparência, backup e dados')}${it('tour','sparkles','Conheça a 2.0','Um tour rápido pelo que mudou')}${it('nov','receipt','Novidades','Histórico do que mudou em cada versão')}${window.MD_WEB&&!ehStandalone()?it('inst','download',ehAndroid()?'Baixar o app Android':'Instalar o app','Para seus dados não se perderem'):''}${window.MD_APK?it('web','link','Usar no iPhone ou computador','Versão web e como levar seus dados'):''}${window.MD_APK?it('upd','download','Procurar atualização','Você está na versão '+APP_VERSAO):''}${it('sobre','info','Sobre o app','Meu Dinheiro · versão '+APP_VERSAO)}</div>`;
 }
 
 // ---------- atrasadas
@@ -3567,23 +3567,32 @@ const ehStandalone=()=>{try{return window.navigator.standalone===true||matchMedi
 const ehIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let instPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instPrompt=e;try{render()}catch{}});
 const shareIc=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>`;
+const ehAndroid=()=>/android/i.test(navigator.userAgent);
+const APK_URL=WEB_URL+'apk/MeuDinheiro.apk';
 function abrirInstalar(){
-  const ov=folha();const sh=ov.querySelector('.sheet');let os=ehIOS()?'ios':'and';
-  const passos={ios:`<ol class="v2steps"><li><span>Abra este link no <b>Safari</b>. Em outro navegador, a opção pode não aparecer.</span></li><li><span>Toque em <span class="k2">${shareIc}Compartilhar</span> na barra do Safari. No iPhone, ele fica embaixo ou no menu <span class="k2">•••</span>.</span></li><li><span>Role e toque em <span class="k2">${svg('plus')}Adicionar à Tela de Início</span>.</span></li><li><span>Deixe o nome <b>Meu Dinheiro</b> e toque em <b>Adicionar</b>.</span></li><li><span>Pronto: abra pelo ícone na tela de início. Ele funciona como app, em tela cheia e <b>até sem internet</b>.</span></li></ol>`,
-    and:`<ol class="v2steps"><li><span>Abra este link no <b>Chrome</b>.</span></li><li><span>Toque no menu <span class="k2">⋮</span> no canto de cima.</span></li><li><span>Toque em <span class="k2">${svg('download')}Instalar app</span> ou <b>Adicionar à tela inicial</b>.</span></li><li><span>Confirme. O ícone <b>Meu Dinheiro</b> aparece com seus outros apps e abre <b>até sem internet</b>.</span></li></ol>`};
-  const draw=()=>{sh.innerHTML=`<h3><span>Usar como app</span><button class="x" data-v2x aria-label="Fechar">✕</button></h3>
-    <div class="s">Adicione o Meu Dinheiro à tela de início e abra direto pelo ícone, como qualquer app. Seus dados continuam só neste aparelho.</div>
-    <div class="v2os"><button data-os="ios" class="${os==='ios'?'on':''}">iPhone</button><button data-os="and" class="${os==='and'?'on':''}">Android</button></div>
+  const ov=folha();const sh=ov.querySelector('.sheet');let os=ehIOS()?'ios':ehAndroid()?'and':'pc';
+  const passos={ios:`<ol class="v2steps"><li><span>Abra este link no <b>Safari</b>. Em outro navegador, a opção pode não aparecer.</span></li><li><span>Toque em <span class="k2">${shareIc}Compartilhar</span> na barra do Safari. No iPhone, ele fica embaixo ou no menu <span class="k2">•••</span>.</span></li><li><span>Role e toque em <span class="k2">${svg('plus')}Adicionar à Tela de Início</span>.</span></li><li><span>Deixe o nome <b>Meu Dinheiro</b> e toque em <b>Adicionar</b>.</span></li><li><span>Pronto: abra <b>sempre pelo ícone</b> na tela de início. Ele funciona como app, em tela cheia e <b>até sem internet</b>.</span></li></ol>`,
+    and:`<div class="s" style="margin-top:12px">No Android, o Meu Dinheiro tem um <b>app de verdade</b> (arquivo APK). Ele recebe as atualizações sozinho e avisa das contas a vencer.</div>
+    <ol class="v2steps"><li><span>Toque em <b>Baixar o app Android</b> aqui embaixo. Se o Chrome perguntar, toque em <b>Baixar mesmo assim</b>.</span></li><li><span>Quando terminar, toque em <b>Abrir</b>. Se sumiu o aviso, abra o app <b>Arquivos</b> ou <b>Downloads</b> e toque em <b>MeuDinheiro.apk</b>.</span></li><li><span>Se aparecer que a instalação foi bloqueada, toque em <b>Configurações</b>, ative <b>Permitir desta fonte</b> (fontes desconhecidas) e volte.</span></li><li><span>Toque em <b>Instalar</b>. Se o Play Protect avisar, toque em <b>Mais detalhes</b> e em <b>Instalar mesmo assim</b>.</span></li><li><span>Abra o <b>Meu Dinheiro</b> pelo ícone, junto com seus outros apps.</span></li></ol>`,
+    pc:`<ol class="v2steps"><li><span>Abra este link no <b>Chrome</b> ou no <b>Edge</b>.</span></li><li><span>Clique no ícone <span class="k2">${svg('download')}Instalar</span> no fim da barra de endereço, ou no menu <span class="k2">⋮</span> → <b>Instalar Meu Dinheiro</b>.</span></li><li><span>Confirme. Ele abre em janela própria e <b>até sem internet</b>.</span></li></ol>`};
+  const draw=()=>{sh.innerHTML=`<h3><span>Instale o app</span><button class="x" data-v2x aria-label="Fechar">✕</button></h3>
+    <div class="v2alerta">${svg('alert')}<span><b>Pelo navegador, seus lançamentos podem se perder.</b> O navegador pode apagar os dados de sites sozinho (o iPhone faz isso depois de alguns dias sem abrir) ou quando o histórico é limpo. Instalado como app, eles ficam guardados.</span></div>
+    <div class="v2os"><button data-os="ios" class="${os==='ios'?'on':''}">iPhone</button><button data-os="and" class="${os==='and'?'on':''}">Android</button><button data-os="pc" class="${os==='pc'?'on':''}">Computador</button></div>
     ${passos[os]}
-    <div class="s" style="margin-top:8px">Importante: os dados ficam guardados <b>neste navegador</b>. Se você já lançou algo aqui pelo navegador, salve um backup em Ajustes antes e abra o arquivo no app instalado.</div>
-    <div class="actions">${instPrompt&&os==='and'?'<button class="btn" id="v2instNow">Instalar agora</button>':'<button class="btn" data-v2x>Entendi</button>'}</div>`};
+    <div class="s" style="margin-top:8px">Já lançou algo aqui pelo navegador? Antes, vá em <b>Ajustes → Backup</b>, salve o arquivo e depois abra esse arquivo no app instalado.</div>
+    <div class="actions">${os==='and'?`<a class="btn" id="v2apk" href="${APK_URL}" download="MeuDinheiro.apk">${svg('download')} Baixar o app Android</a>`:instPrompt&&os==='pc'?'<button class="btn" id="v2instNow">Instalar agora</button>':'<button class="btn" data-v2x>Entendi</button>'}</div>`};
   draw();sh.addEventListener('click',async e=>{const b=e.target.closest('[data-os]');if(b){os=b.dataset.os;draw();return}
+    if(e.target.closest('#v2apk')){setTimeout(()=>toast('Baixando… quando terminar, toque em Abrir e depois em Instalar'),300);return}
     if(e.target.id==='v2instNow'&&instPrompt){instPrompt.prompt();try{await instPrompt.userChoice}catch{}instPrompt=null;ov.remove()}});
+  return ov;
 }
 function tagInstalar(v){
-  if(!window.MD_WEB||ehStandalone())return;let oc=0;try{oc=+localStorage.getItem('md_inst_oculto')||0}catch{}if(Date.now()-oc<3*864e5)return;
+  if(!window.MD_WEB||ehStandalone())return;
+  try{if(!localStorage.getItem('md_inst_auto')&&CFG.nome){localStorage.setItem('md_inst_auto','1');setTimeout(()=>{if(!document.querySelector('.ov.open,.ov2'))abrirInstalar()},1500)}}catch{}
+  let oc=0;try{oc=+localStorage.getItem('md_inst_oculto')||0}catch{}if(Date.now()-oc<3*864e5)return;
   const b=document.createElement('button');b.className='v2inst';b.dataset.v2inst='1';
-  b.innerHTML=`<span class="ic">${svg('download')}</span><span><b>Use como app</b><small>Adicione à tela de início · veja como</small></span><span class="x2" data-v2instx aria-label="Esconder">${svg('x')}</span>`;
+  const t=ehAndroid()?['Baixe o app Android','Pelo navegador seus dados podem se perder']:ehIOS()?['Instale na tela de início','Pelo navegador seus dados podem se perder']:['Instale o app','Pelo navegador seus dados podem se perder'];
+  b.innerHTML=`<span class="ic">${svg('download')}</span><span><b>${t[0]}</b><small>${t[1]} · veja como</small></span><span class="x2" data-v2instx aria-label="Esconder">${svg('x')}</span>`;
   const mb=v.querySelector('.monthbar');if(mb)mb.before(b);else v.prepend(b);
 }
 // ---------- APK: levar os dados para a versão web (iPhone, computador)
@@ -3625,7 +3634,7 @@ function abrirLevarWeb(){
     if(e.target.id==='v2cpLink'){try{await navigator.clipboard.writeText(WEB_URL);toast('Link copiado')}catch{toast(WEB_URL)}}});
 }
 document.getElementById('view').addEventListener('click',e=>{
-  if(e.target.closest('[data-v2instx]')){e.stopPropagation();try{localStorage.setItem('md_inst_oculto',Date.now())}catch{}e.target.closest('.v2inst').remove();toast('Ok. O passo a passo fica em Mais → Usar como app');return}
+  if(e.target.closest('[data-v2instx]')){e.stopPropagation();try{localStorage.setItem('md_inst_oculto',Date.now())}catch{}e.target.closest('.v2inst').remove();toast('Ok. O passo a passo fica em Mais → '+(ehAndroid()?'Baixar o app Android':'Instalar o app'));return}
   if(e.target.closest('[data-v2inst]')){e.stopPropagation();abrirInstalar();return}
   if(e.target.closest('[data-v2web]')){e.stopPropagation();abrirLevarWeb();return}
 },true);
