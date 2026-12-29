@@ -1,10 +1,11 @@
 {
-  "versao": "2.1.4",
-  "codigo": 27,
+  "versao": "2.1.5",
+  "codigo": 28,
   "data": "2026-12-29",
-  "url": "https://meudinheiro.dev.br/apk/MeuDinheiro-2.1.4.apk",
+  "url": "https://meudinheiro.dev.br/apk/MeuDinheiro-2.1.5.apk",
   "novidades": [
+    "Feche as janelas arrastando para baixo; as longas têm um ✕ fixo no topo",
     "Política de privacidade em Ajustes e no Sobre",
-    "Instalar pela versão web ficou mais claro"
+    "Correção: o Painel abre mesmo antes do primeiro lançamento"
   ]
 }

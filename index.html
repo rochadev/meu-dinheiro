@@ -2056,7 +2056,7 @@ function renderDash(v){
   if(r3===2)quad[quad.length-1]=quad[quad.length-1].replace('class="tile ','class="tile span2 ');
   tiles.length=0;tiles.push(...quad,...largos);
   // ---- evolução anual e tendência (todo o histórico)
-  const first=TX.reduce((m,t)=>!m||t.d<m?t.d:m,'');
+  const first=TX.reduce((m,t)=>!m||t.d<m?t.d:m,'')||(cur+'-01');
   const anos=[];for(let y=+first.slice(0,4);y<=+cur.slice(0,4);y++)anos.push(String(y));
   const aRec=anos.map(y=>TX.filter(t=>t.tipo==='r'&&t.d.startsWith(y)&&t.d<=lastDay(cur)).reduce((s,t)=>s+t.valor,0));
   const aDesp=anos.map(y=>TX.filter(t=>t.tipo==='d'&&t.d.startsWith(y)&&t.d<=lastDay(cur)).reduce((s,t)=>s+t.valor,0));
@@ -2877,11 +2877,15 @@ async function estenderFixas(){
 }
 // ---------- novidades por versão
 const NOVIDADES=[
+  {v:'2.1.5',data:'29/12/2026',itens:[
+    ['👆','<b>Fechar deslizando</b>: arraste para baixo as janelas que sobem na tela para fechar. As mais longas ganharam um ✕ fixo no topo.'],
+    ['✅','<b>Correção</b>: o Painel agora abre normalmente mesmo antes do primeiro lançamento.'],
+    ['📥','<b>Instalar no iPhone</b>: o passo a passo mostra o ícone novo do Safari, no iOS mais recente.']]},
   {v:'2.1.4',data:'29/12/2026',itens:[
     ['🔒','<b>Política de privacidade</b>: no fim de Ajustes e no Sobre, explica o que fica só no seu aparelho e o que o app envia.'],
-    ['📲','<b>Instalar ficou mais claro</b> na versão web: no Android, o botão baixa o app direto, com o passo a passo; no iPhone, mostra como pôr na tela de início.']]},
+    ['📥','<b>Instalar ficou mais claro</b> na versão web: no Android, o botão baixa o app direto, com o passo a passo; no iPhone, mostra como pôr na tela de início.']]},
   {v:'2.1.3',data:'26/12/2026',itens:[
-    ['⬇','<b>Atualização pelo próprio app</b> (Android): quando sair uma versão nova, o app avisa ao abrir e baixa o arquivo direto, é só instalar por cima. Também dá para procurar em Mais → Procurar atualização.']]},
+    ['📥','<b>Atualização pelo próprio app</b> (Android): quando sair uma versão nova, o app avisa ao abrir e baixa o arquivo direto, é só instalar por cima. Também dá para procurar em Mais → Procurar atualização.']]},
   {v:'2.1.2',data:'26/12/2026',itens:[
     ['🎯','<b>Metas mais flexíveis</b>: em Editar meta, mude quanto vai guardar por mês e corrija quanto já tem guardado. O app recalcula na hora quando você chega lá.'],
     ['📈','<b>Rendimento em % do CDI</b>: informe o rendimento como aparece no banco (ex.: 100% do CDI) para a previsão da meta ficar certa.'],
@@ -3011,7 +3015,7 @@ function checarNovidades(){
   setTimeout(()=>abrirNovidades(vista||NOVIDADES[1]?.v),600);
 }
 // ---------- sobre
-const APP_VER='2.1.4',APP_VERSAO=APP_VER;{const vt=document.getElementById('verTag');if(vt)vt.textContent='v'+APP_VER;document.querySelectorAll('.vtxt').forEach(x=>x.textContent=APP_VERSAO)}
+const APP_VER='2.1.5',APP_VERSAO=APP_VER;{const vt=document.getElementById('verTag');if(vt)vt.textContent='v'+APP_VER;document.querySelectorAll('.vtxt').forEach(x=>x.textContent=APP_VERSAO)}
 function abrirSobre(){Testers.atualizar();
   document.querySelectorAll('.ov.sobre-ov').forEach(x=>x.remove());
   const ov=document.createElement('div');ov.className='ov ov2 open sobre-ov';
@@ -3189,7 +3193,7 @@ body.selon .tabs-dock .fab{display:none}
 .v2steps .k2{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:7px;background:var(--field);font-weight:650;white-space:nowrap}.v2steps .k2 svg{width:14px;height:14px}
 .v2link svg{width:18px;height:18px;flex:none}
 .v2link{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--field);font-weight:650;font-size:14px;word-break:break-all;color:var(--accent);text-decoration:none}
-.v2os{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--field);margin-top:10px}.v2alerta{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:12px;border-radius:14px;background:color-mix(in srgb,#e5484d 12%,var(--solid));color:var(--ink);font-size:14px;line-height:1.45}.v2alerta svg{width:20px;height:20px;flex:none;color:#c62a2f;margin-top:1px}#v2apk{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}#v2apk svg{width:18px;height:18px}.v2os button{flex:1;border:0;background:transparent;padding:8px;border-radius:10px;font-weight:650;color:var(--muted);cursor:pointer}.v2os button.on{background:var(--solid);color:var(--ink);box-shadow:0 1px 3px rgba(22,20,46,.12)}
+.v2os{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--field);margin-top:10px}.sheet:has(>.v2stick)>:nth-child(2){padding-right:46px}.v2stick{position:sticky;top:0;z-index:6;height:0;display:flex;justify-content:flex-end;pointer-events:none}.v2stick button{pointer-events:auto;width:38px;height:38px;border-radius:50%;border:0;background:var(--field);color:var(--ink);font-size:16px;font-weight:700;margin-top:2px;box-shadow:0 2px 8px rgba(22,20,46,.12);cursor:pointer}.v2alerta{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:12px;border-radius:14px;background:color-mix(in srgb,#e5484d 12%,var(--solid));color:var(--ink);font-size:14px;line-height:1.45}.v2alerta svg{width:20px;height:20px;flex:none;color:#c62a2f;margin-top:1px}#v2apk{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}#v2apk svg{width:18px;height:18px}.v2os button{flex:1;border:0;background:transparent;padding:8px;border-radius:10px;font-weight:650;color:var(--muted);cursor:pointer}.v2os button.on{background:var(--solid);color:var(--ink);box-shadow:0 1px 3px rgba(22,20,46,.12)}
 </style>
 <script id="v2-layer">
 (()=>{
@@ -3563,7 +3567,7 @@ const ehAndroid=()=>/android/i.test(navigator.userAgent);
 const APK_URL=WEB_URL+'apk/MeuDinheiro.apk';
 function abrirInstalar(){
   const ov=folha();const sh=ov.querySelector('.sheet');let os=ehIOS()?'ios':ehAndroid()?'and':'pc';
-  const passos={ios:`<ol class="v2steps"><li><span>Abra este link no <b>Safari</b>. Em outro navegador, a opção pode não aparecer.</span></li><li><span>Toque em <span class="k2">${shareIc}Compartilhar</span> na barra do Safari. No iPhone, ele fica embaixo ou no menu <span class="k2">•••</span>.</span></li><li><span>Role e toque em <span class="k2">${svg('plus')}Adicionar à Tela de Início</span>.</span></li><li><span>Deixe o nome <b>Meu Dinheiro</b> e toque em <b>Adicionar</b>.</span></li><li><span>Pronto: abra <b>sempre pelo ícone</b> na tela de início. Ele funciona como app, em tela cheia e <b>até sem internet</b>.</span></li></ol>`,
+  const passos={ios:`<ol class="v2steps"><li><span>Abra este link no <b>Safari</b>. Em outro navegador, a opção pode não aparecer.</span></li><li><span>Toque no ícone <span class="k2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span> ao lado do endereço (iOS mais recente) ou no <span class="k2">${shareIc}</span> da barra do Safari. Se não achar, procure no menu <span class="k2">•••</span>.</span></li><li><span>Toque em <span class="k2">${shareIc}Compartilhar</span>.</span></li><li><span>Role e toque em <span class="k2">${svg('plus')}Adicionar à Tela de Início</span>.</span></li><li><span>Deixe o nome <b>Meu Dinheiro</b> e toque em <b>Adicionar</b>.</span></li><li><span>Pronto: abra <b>sempre pelo ícone</b> na tela de início. Ele funciona como app, em tela cheia e <b>até sem internet</b>.</span></li></ol>`,
     and:`<div class="s" style="margin-top:12px">No Android, o Meu Dinheiro tem um <b>app de verdade</b> (arquivo APK). Ele recebe as atualizações sozinho e avisa das contas a vencer.</div>
     <ol class="v2steps"><li><span>Toque em <b>Baixar o app Android</b> aqui embaixo. Se o Chrome perguntar, toque em <b>Baixar mesmo assim</b>.</span></li><li><span>Quando terminar, toque em <b>Abrir</b>. Se sumiu o aviso, abra o app <b>Arquivos</b> ou <b>Downloads</b> e toque em <b>MeuDinheiro.apk</b>.</span></li><li><span>Se aparecer que a instalação foi bloqueada, toque em <b>Configurações</b>, ative <b>Permitir desta fonte</b> (fontes desconhecidas) e volte.</span></li><li><span>Toque em <b>Instalar</b>. Se o Play Protect avisar, toque em <b>Mais detalhes</b> e em <b>Instalar mesmo assim</b>.</span></li><li><span>Abra o <b>Meu Dinheiro</b> pelo ícone, junto com seus outros apps.</span></li></ol>`,
     pc:`<ol class="v2steps"><li><span>Abra este link no <b>Chrome</b> ou no <b>Edge</b>.</span></li><li><span>Clique no ícone <span class="k2">${svg('download')}Instalar</span> no fim da barra de endereço, ou no menu <span class="k2">⋮</span> → <b>Instalar Meu Dinheiro</b>.</span></li><li><span>Confirme. Ele abre em janela própria e <b>até sem internet</b>.</span></li></ol>`};
@@ -3589,6 +3593,37 @@ function tagInstalar(v){
 }
 // ---------- APK: levar os dados para a versão web (iPhone, computador)
 
+
+// ---------- janelas que sobem: arrastar para baixo fecha; ✕ fixo nas longas
+(()=>{
+  const ovDe=sh=>sh.closest('.ov');
+  const fechar=sh=>{const ov=ovDe(sh);if(!ov)return false;
+    ov.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    if(!ov.isConnected||(ov.id&&!ov.classList.contains('open')))return true;
+    const b=[...sh.querySelectorAll('[data-v2x],h3 .x,[data-pv],button')].find(x=>x.matches('[data-v2x],h3 .x,[data-pv]')||/^(Fechar|Entendi|Agora não|Depois|Ok)$/i.test(x.textContent.trim()));
+    if(b){b.click();if(!ov.isConnected||(ov.id&&!ov.classList.contains('open')))return true}
+    return false};
+  let st=null;
+  document.addEventListener('touchstart',e=>{const sh=e.target.closest&&e.target.closest('.ov .sheet');if(!sh||e.touches.length>1){st=null;return}
+    if(e.target.closest('input,textarea,select,.v2keys,[data-noswipe]')){st=null;return}
+    const r=sh.getBoundingClientRect(),y=e.touches[0].clientY;
+    st={sh,y0:y,t0:Date.now(),topo:y-r.top<56,dy:0,ativo:false}},{passive:true});
+  document.addEventListener('touchmove',e=>{if(!st)return;const dy=e.touches[0].clientY-st.y0;
+    if(!st.ativo){if(dy<6)return;if(!(st.topo||st.sh.scrollTop<=0)){st=null;return}st.ativo=true;st.sh.style.transition='none'}
+    st.dy=Math.max(0,dy);st.sh.style.transform=`translateY(${st.dy}px)`;if(e.cancelable)e.preventDefault()},{passive:false});
+  const fim=()=>{if(!st)return;const {sh,dy,t0,ativo}=st;st=null;if(!ativo)return;
+    const rap=dy/(Date.now()-t0)>0.6;sh.style.transition='transform .22s ease';
+    if(dy>110||(rap&&dy>40)){sh.style.transform='translateY(100%)';setTimeout(()=>{if(!fechar(sh)){sh.style.transform=''}else{sh.style.transform='';sh.style.transition=''}},180)}
+    else sh.style.transform=''};
+  document.addEventListener('touchend',fim);document.addEventListener('touchcancel',fim);
+  const pin=sh=>{if(sh.querySelector(':scope>.v2stick'))return;
+    if(sh.scrollHeight<=sh.clientHeight+60)return;
+    const h=sh.querySelector('h3');if(h&&h.querySelector('.x,[data-v2x]'))return;
+    const d=document.createElement('div');d.className='v2stick';d.innerHTML='<button type="button" aria-label="Fechar">✕</button>';
+    d.querySelector('button').onclick=()=>{if(!fechar(sh))toast('Use o botão no fim da janela')};sh.prepend(d)};
+  const ver=()=>document.querySelectorAll('.ov .sheet').forEach(sh=>{if(ovDe(sh).offsetParent!==null||ovDe(sh).classList.contains('open'))pin(sh)});
+  new MutationObserver(()=>{clearTimeout(ver._t);ver._t=setTimeout(ver,120)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+})();
 // ===== Atualização do APK (só no app Android): lê meudinheiro.dev.br/apk/versao.json =====
 const UPD_URL='https://meudinheiro.dev.br/apk/versao.json';
 async function buscarAtualizacao(manual){
