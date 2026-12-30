@@ -1,11 +1,12 @@
 {
-  "versao": "2.1.5",
-  "codigo": 28,
-  "data": "2026-12-29",
-  "url": "https://meudinheiro.dev.br/apk/MeuDinheiro-2.1.5.apk",
+  "versao": "2.1.6",
+  "codigo": 29,
+  "data": "2026-12-30",
+  "url": "https://meudinheiro.dev.br/apk/MeuDinheiro-2.1.6.apk",
+  "banner": "https://meudinheiro.dev.br/apk/banners/2.1.6.jpg",
   "novidades": [
-    "Feche as janelas arrastando para baixo; as longas têm um ✕ fixo no topo",
-    "Política de privacidade em Ajustes e no Sobre",
-    "Correção: o Painel abre mesmo antes do primeiro lançamento"
+    "Campos mais fáceis de ver, no claro e no escuro",
+    "Novidades em imagem no histórico de versões",
+    "Feche as janelas arrastando para baixo"
   ]
 }
