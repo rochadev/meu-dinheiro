@@ -2489,7 +2489,7 @@ const TELE={
 };
 
 // ---------- banners das novidades (imagens hospedadas no site)
-const BANNERS={'3.0.5':1,'3.0.4':1,'3.0.3':1,'3.0.2':1,'3.0.1':1,'3.0.0':'3.0','2.1.6':1,'2.1.5':1,'2.1.4':1,'2.1.3':1,'2.1.2':1,'2.1.1':1,'2.1.0':'2.1','2.0.0':'2.0','1.4.4':1,'1.4.2':1,'1.4.1':1,'1.4.0':1,'1.3.1':1,'1.3.0':1,'1.2.0':1,'1.1.0':1};
+const BANNERS={'3.0.6':1,'3.0.5':1,'3.0.4':1,'3.0.3':1,'3.0.2':1,'3.0.1':1,'3.0.0':'3.0','2.1.6':1,'2.1.5':1,'2.1.4':1,'2.1.3':1,'2.1.2':1,'2.1.1':1,'2.1.0':'2.1','2.0.0':'2.0','1.4.4':1,'1.4.2':1,'1.4.1':1,'1.4.0':1,'1.3.1':1,'1.3.0':1,'1.2.0':1,'1.1.0':1};
 function bannerUrl(v){const b=BANNERS[v];return b?'https://meudinheiro.dev.br/apk/banners/'+(b===1?v:b)+'.jpg':''}
 function bannerMini(v){const u=bannerUrl(v);if(!u)return '';
   return `<button type="button" class="nv-ban" data-ban="${u}"><img src="${u}" alt="" loading="lazy" onerror="this.closest('.nv-ban').remove()"><span>Ver em imagem</span></button>`}
@@ -2886,6 +2886,8 @@ async function estenderFixas(){
 }
 // ---------- novidades por versão
 const NOVIDADES=[
+  {v:'3.0.6',data:'01/01/2027',itens:[
+    ['⚖','<b>Parcela dividida</b>: no financiamento ou consórcio, informe a sua parte (ex.: metade). No Meu Dinheiro entra só o que você paga; em Meus Veículos aparece o contrato inteiro e quanto falta da sua parte.']]},
   {v:'3.0.5',data:'01/01/2027',itens:[
     ['🏦','<b>Financiamento e consórcio</b>: informe se o veículo está quitado, financiado ou em consórcio, com valor da parcela, parcela atual e total. O app mostra quantas faltam e quanto falta pagar.'],
     ['🔗','<b>Vincular parcelas que já estão no Meu Dinheiro</b>: escolha a conta parcelada e todas as parcelas, pagas e futuras, passam a contar no veículo, sem mudar valores nem saldo.'],
@@ -3046,7 +3048,7 @@ function checarNovidades(){
   setTimeout(()=>abrirNovidades(vista||NOVIDADES[1]?.v),600);
 }
 // ---------- sobre
-const APP_VER='3.0.5',APP_VERSAO=APP_VER;{const vt=document.getElementById('verTag');if(vt)vt.textContent='v'+APP_VER;document.querySelectorAll('.vtxt').forEach(x=>x.textContent=APP_VERSAO)}
+const APP_VER='3.0.6',APP_VERSAO=APP_VER;{const vt=document.getElementById('verTag');if(vt)vt.textContent='v'+APP_VER;document.querySelectorAll('.vtxt').forEach(x=>x.textContent=APP_VERSAO)}
 function abrirSobre(){Testers.atualizar();
   document.querySelectorAll('.ov.sobre-ov').forEach(x=>x.remove());
   const ov=document.createElement('div');ov.className='ov ov2 open sobre-ov';
@@ -3733,7 +3735,7 @@ try{render()}catch(e){console.error(e)}
 <style id="veic-css">
 .vbeta{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:var(--accent);color:var(--on-accent,#fff);vertical-align:middle;margin-left:8px;line-height:1.2}.v2tit .vbeta{font-size:12px;position:relative;top:-3px}.vh-betah{font-size:12.5px;color:var(--muted);margin:-6px 2px 12px;line-height:1.45}
 .vh-cta2{cursor:pointer}.vh-cta2 .vx{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--field);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}.vh-cta{position:relative;display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:14px 48px 14px 14px;border-radius:20px;border:1.5px dashed var(--fld-brd);background:var(--card)}.vh-cta .ic{width:46px;height:46px;border-radius:14px;background:var(--accent);color:var(--on-accent,#fff);display:flex;align-items:center;justify-content:center;flex:none}.vh-cta .ic svg{width:24px;height:24px}.vh-cta b{display:block;font-size:15px}.vh-cta small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.4}.vh-cta .go{margin-top:8px;padding:8px 14px;min-height:40px;font-size:13.5px}.vh-cta .x{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:0;background:var(--field);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}
-.vh-fin{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px}.vh-fin .l1{display:flex;justify-content:space-between;gap:10px}.vh-fin small{display:block;font-size:12px;color:var(--muted)}.vh-fin b{font-size:19px;font-weight:800}.vh-fin .fbar{height:10px;border-radius:99px;background:var(--field);margin:12px 0 8px;overflow:hidden}.vh-fin .fbar i{display:block;height:100%;background:var(--accent);border-radius:99px}.vh-fin .l2{display:flex;justify-content:space-between;font-size:13.5px}.vh-fin .l2 b{font-size:13.5px}.vh-fin .l3{font-size:12px;color:var(--muted);margin-top:6px}
+.vh-fin{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px}.vh-fin .l1{display:flex;justify-content:space-between;gap:10px}.vh-fin small{display:block;font-size:12px;color:var(--muted)}.vh-fin b{font-size:19px;font-weight:800}.vh-fin .fbar{height:10px;border-radius:99px;background:var(--field);margin:12px 0 8px;overflow:hidden}.vh-fin .fbar i{display:block;height:100%;background:var(--accent);border-radius:99px}.vh-fin .l2{display:flex;justify-content:space-between;font-size:13.5px}.vh-fin .l2 b{font-size:13.5px}.vh-fin .l4{font-size:12.5px;color:var(--muted);margin-top:6px}.vh-fin .l4 b{font-size:12.5px;color:var(--ink)}.vh-fin .l3{font-size:12px;color:var(--muted);margin-top:6px}
 .vh-chips{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}
 .vh-chips::-webkit-scrollbar{display:none}
 .vh-chips .v2chip{flex:none}
@@ -3895,15 +3897,21 @@ function serieFin(v){const L=txV(v).filter(t=>ehParc(vtipoDe(t))&&t.grupo&&t.tot
 function finManual(v){const f=v.fin;if(!f||!f.modo||f.modo==='quitado'||!f.total)return null;
   const k=ym(todayStr()),adv=f.ref?Math.max(0,ymDiff(f.ref,k)):0,atual=Math.min(+f.total,(+f.atual||1)+adv),pagas=atual-1,faltam=Math.max(0,+f.total-pagas);
   return {modo:f.modo,tot:+f.total,pagas,faltam,valor:+f.parcela||0,restante:faltam*(+f.parcela||0),prox:null,fim:f.ref?ymAdd(f.ref,+f.total-(+f.atual||1))+'-01':null,serie:false}}
-function finInfo(v){return serieFin(v)||finManual(v)}
+const partePct=v=>{const p=+(v.fin&&v.fin.parte);return p>0&&p<100?p:100};
+function finInfo(v){const F=serieFin(v)||finManual(v);if(!F)return null;const p=partePct(v)/100;
+  if(F.serie){F.minha=F.valor;F.total=v.fin&&+v.fin.parcela?+v.fin.parcela:F.valor/p;F.minhaRest=F.restante;F.totRest=F.faltam*F.total}
+  else{F.total=F.valor;F.minha=Math.round(F.valor*p*100)/100;F.totRest=F.faltam*F.total;F.minhaRest=F.faltam*F.minha}
+  F.pct=Math.round(p*100);return F}
 function cardFin(v){const F=finInfo(v),modo=F?.modo||v.fin?.modo;
   if(!F){if(v.fin&&v.fin.modo==='quitado')return '';
     return `<div class="sec"><h2>Financiamento</h2></div><div class="vh-list"><button type="button" class="vh-row" data-vfl="${v.id}"><span class="ic">${SV('link')}</span><span class="tx"><b>Já tem as parcelas no Meu Dinheiro?</b><small>Vincule o financiamento ou consórcio a este veículo</small></span></button><button type="button" class="vh-row" data-ve="${v.id}"><span class="ic">${SV('pencil')}</span><span class="tx"><b>Informar situação do veículo</b><small>Quitado, financiado ou consórcio</small></span></button></div>`}
   const nome=modo==='cons'?'Consórcio':'Financiamento',pct=F.tot?Math.round(F.pagas/F.tot*100):0,inst=v.fin&&v.fin.inst?' · '+esc(v.fin.inst):'';
   return `<div class="sec"><h2>${nome}${inst}</h2><span><button class="v2back" style="margin:0;padding:0" data-ve="${v.id}">Editar</button></span></div>
-  <div class="vh-fin"><div class="l1"><div><small>Parcela</small><b>${brl(F.valor)}</b></div><div style="text-align:right"><small>Pagas</small><b>${F.pagas} de ${F.tot}</b></div></div>
+  <div class="vh-fin"><div class="l1"><div><small>Parcela${F.pct<100?' do contrato':''}</small><b>${brl(F.total)}</b></div><div style="text-align:right"><small>Pagas</small><b>${F.pagas} de ${F.tot}</b></div></div>
+    ${F.pct<100?`<div class="l4">Sua parte: <b>${brl(F.minha)}</b> (${F.pct}%) · é o que entra no Meu Dinheiro</div>`:''}
     <div class="fbar"><i style="width:${pct}%"></i></div>
-    <div class="l2"><span>Faltam <b>${F.faltam}</b> parcela${F.faltam!==1?'s':''}</span><span>${brl(F.restante)} a pagar</span></div>
+    <div class="l2"><span>Faltam <b>${F.faltam}</b> parcela${F.faltam!==1?'s':''}</span><span>${brl(F.totRest)} ${F.pct<100?'no contrato':'a pagar'}</span></div>
+    ${F.pct<100?`<div class="l2" style="margin-top:4px"><span>Você ainda paga</span><span><b>${brl(F.minhaRest)}</b></span></div>`:''}
     <div class="l3">${F.prox?`Próxima: ${fmtD(dDe(F.prox))}`:''}${F.fim?`${F.prox?' · ':''}Termina em ${monthLabel(F.fim.slice(0,7))}`:''}${F.serie?'':' · valores informados no cadastro'}</div>
     ${F.serie?'':`<button type="button" class="v2back" style="margin:10px 0 0;padding:0" data-vfl="${v.id}">Vincular parcelas do Meu Dinheiro</button>`}</div>`}
 function vincularParcelas(v){
@@ -3921,11 +3929,18 @@ function vincularParcelas(v){
     sh.innerHTML=`<h3><span>Vincular ${esc(x.desc)}?</span><button class="x" data-vx aria-label="Fechar">✕</button></h3>
     <p style="line-height:1.5;margin:4px 2px 10px">${x.l.length} parcela${x.l.length>1?'s':''} (${x.pagas} paga${x.pagas!==1?'s':''}) vão aparecer em ${esc(v.apelido)}. Nada muda no saldo.</p>
     <div class="vg-lab">É um</div><div class="v2chips" id="vfM">${[['fin','Financiamento'],['cons','Consórcio']].map(([k,n])=>`<button type="button" class="v2chip ${k===modoSug?'on':''}" data-vfm="${k}">${n}</button>`).join('')}</div>
+    <div class="vg-lab">O valor lançado (${brl(x.valor)}) é</div><div class="v2chips" id="vfP"><button type="button" class="v2chip on" data-vfpp="100">A parcela inteira</button><button type="button" class="v2chip" data-vfpp="50">Metade (50%)</button><button type="button" class="v2chip" data-vfpp="o">Outra parte</button></div>
+    <div id="vfPoB" hidden><label>Sua parte (%)</label><input id="vfPo" inputmode="numeric" placeholder="Ex.: 40" autocomplete="off"></div>
+    <div class="vh-nota" id="vfPH" style="margin:6px 2px 0"></div>
     <div class="actions"><button type="button" class="btn sec2" data-vx>Cancelar</button><button type="button" class="btn" id="vfOk">Vincular</button></div>`;
+    const pAt=()=>{const on=sh.querySelector('[data-vfpp].on');if(on.dataset.vfpp==='o'){const n=+dig(sh.querySelector('#vfPo').value);return n>0&&n<=100?n:100}return +on.dataset.vfpp};
+    const pH=()=>{const p=pAt();sh.querySelector('#vfPH').textContent=p<100?`Parcela do contrato: ${brl(Math.round(x.valor/p*10000)/100)}. Os lançamentos continuam com ${brl(x.valor)}, a sua parte.`:''};
+    sh.querySelector('#vfP').onclick=ev=>{const c=ev.target.closest('[data-vfpp]');if(!c)return;sh.querySelectorAll('[data-vfpp]').forEach(y=>y.classList.toggle('on',y===c));sh.querySelector('#vfPoB').hidden=c.dataset.vfpp!=='o';pH()};
+    sh.querySelector('#vfPo').addEventListener('input',()=>{const i=sh.querySelector('#vfPo');i.value=dig(i.value).slice(0,3);pH()});
     let modo=modoSug;sh.querySelector('#vfM').onclick=ev=>{const c=ev.target.closest('[data-vfm]');if(!c)return;modo=c.dataset.vfm;sh.querySelectorAll('[data-vfm]').forEach(y=>y.classList.toggle('on',y===c))};
     sh.querySelector('#vfOk').onclick=async()=>{const bt=sh.querySelector('#vfOk');bt.disabled=true;bt.textContent='Vinculando…';
       try{SALVANDO++;try{for(const t of x.l){const cs=catsDe(t);const tags=(t.tags||[]).slice();if(!cs.some(c=>K(c)===K(v.apelido)))tags.push(v.apelido);await db.doc('tx/'+t.id).update({tags,veic:v.id,vtipo:modo})}}finally{SALVANDO--;extRun=Date.now()}
-        CFG.veiculos=VS().map(y=>y.id===v.id?{...y,fin:{...(y.fin||{}),modo,grupo:x.id,parcela:x.valor,total:x.tot}}:y);await salvarCfg();
+        const pp=pAt();CFG.veiculos=VS().map(y=>y.id===v.id?{...y,fin:{...(y.fin||{}),modo,grupo:x.id,parcela:Math.round(x.valor/(pp/100)*100)/100,total:x.tot,parte:pp}}:y);await salvarCfg();
         ov.remove();toast(`${x.l.length} parcelas vinculadas a ${v.apelido}`);render()}catch(er){bt.disabled=false;bt.textContent='Vincular';toast('Erro: '+(er.message||er))}};
   });
 }
@@ -4106,6 +4121,9 @@ function editarVeic(id){
   <div id="vvFin" ${fmodo==='fin'||fmodo==='cons'?'':'hidden'}>
     <label id="vvInstL">${fmodo==='cons'?'Administradora':'Banco ou financeira'}</label><input id="vvInst" maxlength="40" value="${esc(ant?.fin?.inst||'')}" placeholder="Opcional" autocomplete="off">
     <div class="two"><div><label>Valor da parcela (R$)</label><input id="vvPc" inputmode="numeric" value="${esc(ant?.fin?.parcela?centFmt(+ant.fin.parcela):'')}" placeholder="0,00" autocomplete="off"></div><div><label>Total de parcelas</label><input id="vvPt" inputmode="numeric" value="${esc(ant?.fin?.total||'')}" placeholder="48" autocomplete="off"></div></div>
+    <div class="vg-lab">Sua parte na parcela</div><div class="v2chips" id="vvPp">${[100,50].map(x=>`<button type="button" class="v2chip ${(ant?partePct(ant):100)===x?'on':''}" data-vvp="${x}">${x===100?'Pago tudo':'Metade (50%)'}</button>`).join('')}<button type="button" class="v2chip ${ant&&![100,50].includes(partePct(ant))?'on':''}" data-vvp="o">Outra</button></div>
+    <div id="vvPoB" ${ant&&![100,50].includes(partePct(ant))?'':'hidden'}><label>Sua parte (%)</label><input id="vvPo2" inputmode="numeric" value="${ant&&![100,50].includes(partePct(ant))?partePct(ant):''}" placeholder="Ex.: 40" autocomplete="off"></div>
+    <div class="vh-nota" id="vvPH" style="margin:6px 2px 0"></div>
     ${serie0?`<div class="vh-nota" style="margin:8px 2px 0">As parcelas já estão ligadas a este veículo: pagas e restantes são contadas pelos lançamentos do Meu Dinheiro.</div>`:`
     <div class="two"><div><label>Parcela atual (a próxima a pagar)</label><input id="vvPa" inputmode="numeric" value="${(()=>{const F=ant&&finManual(ant);return F?Math.min(F.tot,F.pagas+1):''})()}" placeholder="13" autocomplete="off"></div><div><label>Vencimento dela</label><input id="vvPd" type="date" value="${esc(ant?.fin?.venc?(()=>{const f=ant.fin,adv=f.ref?Math.max(0,ymDiff(f.ref,ym(todayStr()))):0;return addMonths(f.venc,adv)})():'')}"></div></div>
     <div class="vh-nota" id="vvFH" style="margin:8px 2px 0"></div>
@@ -4116,8 +4134,12 @@ function editarVeic(id){
   <div class="actions">${ant?'<button type="button" class="btn del" id="vvDel">Excluir</button>':''}<button type="button" class="btn sec2" data-vx>Cancelar</button><button type="button" class="btn" id="vvSave">Salvar</button></div>`;
   const $=q=>sh.querySelector(q);mascara($('#vvO'),'km');
   if($('#vvPc'))mascara($('#vvPc'),'cent');['#vvPt','#vvPa'].forEach(q=>{const i=$(q);if(i)i.addEventListener('input',()=>{i.value=dig(i.value).slice(0,3)})});
+  let parte=ant?partePct(ant):100;const parteAt=()=>{const on=sh.querySelector('[data-vvp].on');if(!on)return 100;if(on.dataset.vvp==='o'){const n=+dig($('#vvPo2').value);return n>0&&n<=100?n:100}return +on.dataset.vvp};
+  const partH=()=>{const P=centNum($('#vvPc').value),p=parteAt();$('#vvPH').textContent=p<100&&P?`Você paga ${brl(Math.round(P*p)/100)} por parcela. No Meu Dinheiro entra só a sua parte; aqui o veículo mostra o contrato inteiro.`:p<100?'No Meu Dinheiro entra só a sua parte; aqui o veículo mostra o contrato inteiro.':''};
+  sh.querySelector('#vvPp').onclick=e=>{const b=e.target.closest('[data-vvp]');if(!b)return;sh.querySelectorAll('[data-vvp]').forEach(x=>x.classList.toggle('on',x===b));$('#vvPoB').hidden=b.dataset.vvp!=='o';partH();finH()};
+  $('#vvPo2').addEventListener('input',()=>{$('#vvPo2').value=dig($('#vvPo2').value).slice(0,3);partH();finH()});$('#vvPc').addEventListener('input',partH);partH();
   const finH=()=>{const h=$('#vvFH');if(!h)return;const P=centNum($('#vvPc').value),T=+dig($('#vvPt').value),A=+dig($('#vvPa').value);
-    if(!(P&&T&&A)){h.textContent='';return}if(A>T){h.textContent='A parcela atual não pode ser maior que o total.';return}const f=T-A+1;h.textContent=`Faltam ${f} parcela${f>1?'s':''}, ${brl(f*P)} a pagar. Já pagas: ${A-1}.`};
+    if(!(P&&T&&A)){h.textContent='';return}if(A>T){h.textContent='A parcela atual não pode ser maior que o total.';return}const f=T-A+1,p=parteAt();h.textContent=`Faltam ${f} parcela${f>1?'s':''}, ${brl(f*P)} no contrato${p<100?`, ${brl(f*Math.round(P*p)/100)} da sua parte`:''}. Já pagas: ${A-1}.`};
   ['#vvPc','#vvPt','#vvPa'].forEach(q=>{const i=$(q);if(i)i.addEventListener('input',finH)});finH();
   const swC=$('#vvCria');if(swC){const up=()=>{$('#vvCriaC').hidden=!swC.classList.contains('on')};swC.onclick=()=>{swC.classList.toggle('on');up()};up()}
   const dica=()=>{const a=$('#vvA').value.trim();if(!a){$('#vvAH').textContent='';return}
@@ -4147,7 +4169,7 @@ function editarVeic(id){
     if(fmodo==='quitado'){novo.fin={modo:'quitado'}}
     else{const P=centNum($('#vvPc').value),T=+dig($('#vvPt').value),A=$('#vvPa')?+dig($('#vvPa').value):0,Vd=$('#vvPd')?$('#vvPd').value:'';
       if(A&&T&&A>T){toast('A parcela atual não pode ser maior que o total');return}
-      novo.fin={...(ant?.fin||{}),modo:fmodo,inst:$('#vvInst').value.trim(),parcela:P||null,total:T||null};
+      novo.fin={...(ant?.fin||{}),modo:fmodo,inst:$('#vvInst').value.trim(),parcela:P||null,total:T||null,parte:parteAt()};
       if(!serie0){novo.fin.atual=A||null;novo.fin.atualHoje=A||null;novo.fin.venc=Vd||null;novo.fin.ref=Vd?ym(Vd):(A?ym(todayStr()):null)}
       if($('#vvCria')&&$('#vvCria').classList.contains('on')){if(!(P&&T&&A&&Vd)){toast('Para criar as parcelas, preencha valor, total, parcela atual e vencimento');return}criar={P,T,A,Vd,conta:$('#vvConta').value}}}
     const b=$('#vvSave');b.disabled=true;b.textContent='Salvando…';
@@ -4156,7 +4178,7 @@ function editarVeic(id){
       CFG.veiculos=lista;const fs={...(CFG.veicFotos||{})};if(foto)fs[novo.id]=foto;else delete fs[novo.id];CFG.veicFotos=fs;
       await salvarCfg();
       if(criar){const T_=TP(fmodo),cat=catCanon(T_[1]),g='g'+Date.now().toString(36),sel=criar.conta,card=sel.startsWith('card:')?cartaoById(sel.slice(5)):null;
-        const items=[];for(let i=criar.A;i<=criar.T;i++){let it={desc:`${T_[1]} ${apC}${novo.fin.inst?' · '+novo.fin.inst:''}`,valor:criar.P,tipo:'d',cat,tags:[apC],conta:card?card.nome:sel,parc:i,tot:criar.T,fixa:false,grupo:g,criado:Date.now(),d:addMonths(criar.Vd,i-criar.A),status:'pendente',veic:novo.id,vtipo:fmodo};
+        const vMinha=Math.round(criar.P*(novo.fin.parte||100))/100;const items=[];for(let i=criar.A;i<=criar.T;i++){let it={desc:`${T_[1]} ${apC}${novo.fin.inst?' · '+novo.fin.inst:''}${(novo.fin.parte||100)<100?' · minha parte':''}`,valor:vMinha,tipo:'d',cat,tags:[apC],conta:card?card.nome:sel,parc:i,tot:criar.T,fixa:false,grupo:g,criado:Date.now(),d:addMonths(criar.Vd,i-criar.A),status:'pendente',veic:novo.id,vtipo:fmodo};
           if(card){const fat=faturaDe(card,it.d);it={...it,cartao:card.id,dc:it.d,fatura:fat,d:vencDe(card,fat)}}items.push(it)}
         SALVANDO++;try{for(const it of items)await db.collection('tx').doc().set(it)}finally{SALVANDO--;extRun=Date.now()}
         CFG.veiculos=VS().map(x=>x.id===novo.id?{...x,fin:{...x.fin,grupo:g}}:x);await salvarCfg();toast(`${items.length} parcelas criadas no Meu Dinheiro`)}
