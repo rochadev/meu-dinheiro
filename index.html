@@ -2886,6 +2886,8 @@ async function estenderFixas(){
 }
 // ---------- novidades por versão
 const NOVIDADES=[
+  {v:'3.0.3',data:'01/01/2027',itens:[
+    ['🧾','<b>Preço do litro e posto</b>: no abastecimento, informe o preço do litro ou os litros e o app calcula o outro pelo valor pago. O nome do posto fica salvo e os últimos postos aparecem como sugestão.']]},
   {v:'3.0.2',data:'01/01/2027',itens:[
     ['🚀','<b>Convite na tela inicial</b>: um cartão chama para cadastrar o primeiro veículo. Não vai usar? Toque no ✕ e ele some; dá para cadastrar depois em Mais → Meus Veículos.']]},
   {v:'3.0.1',data:'01/01/2027',itens:[
@@ -3038,7 +3040,7 @@ function checarNovidades(){
   setTimeout(()=>abrirNovidades(vista||NOVIDADES[1]?.v),600);
 }
 // ---------- sobre
-const APP_VER='3.0.2',APP_VERSAO=APP_VER;{const vt=document.getElementById('verTag');if(vt)vt.textContent='v'+APP_VER;document.querySelectorAll('.vtxt').forEach(x=>x.textContent=APP_VERSAO)}
+const APP_VER='3.0.3',APP_VERSAO=APP_VER;{const vt=document.getElementById('verTag');if(vt)vt.textContent='v'+APP_VER;document.querySelectorAll('.vtxt').forEach(x=>x.textContent=APP_VERSAO)}
 function abrirSobre(){Testers.atualizar();
   document.querySelectorAll('.ov.sobre-ov').forEach(x=>x.remove());
   const ov=document.createElement('div');ov.className='ov ov2 open sobre-ov';
@@ -3831,7 +3833,19 @@ const kmNum=s=>+dig(s)||0;
 const kmFmt=n=>n?Math.round(n).toLocaleString('pt-BR'):'';
 const centNum=s=>(+dig(s)||0)/100;
 const centFmt=n=>n?n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
-const mascara=(inp,tipo)=>{inp.addEventListener('input',()=>{const d=dig(inp.value).replace(/^0+/,'').slice(0,tipo==='km'?8:7);inp.value=tipo==='km'?kmFmt(+d):centFmt((+d||0)/100)})};
+const milNum=s=>(+dig(s)||0)/1000;
+const milFmt=n=>n?n.toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3}):'';
+const mascara=(inp,tipo)=>{inp.addEventListener('input',()=>{inp.dataset.auto='';const d=dig(inp.value).replace(/^0+/,'').slice(0,tipo==='km'?8:7);inp.value=tipo==='km'?kmFmt(+d):tipo==='mil'?milFmt((+d||0)/1000):centFmt((+d||0)/100)})};
+function postosDe(v){const seen=new Set(),out=[];[...TX].filter(t=>t.posto&&(!v||doVeic(t,v))).sort((a,b)=>(b.criado||0)-(a.criado||0)||dDe(b).localeCompare(dDe(a))).forEach(t=>{const k=K(t.posto);if(!seen.has(k)){seen.add(k);out.push(t.posto)}});if(v&&out.length<5)postosDe(null).forEach(p=>{if(out.length<6&&!out.some(x=>K(x)===K(p)))out.push(p)});return out.slice(0,6)}
+// valor, litros e preço do litro: com dois, o app calcula o terceiro
+function ligaTrio(valorFn,iL,iP,onCh){const up=src=>{const v=valorFn(),L=centNum(iL.value),P=milNum(iP.value);
+  if(src==='L'&&iP.dataset.auto!=='0'){if(v&&L){iP.value=milFmt(Math.round(v/L*1000)/1000);iP.dataset.auto='1'}else if(iP.dataset.auto==='1')iP.value=''}
+  if(src==='P'&&iL.dataset.auto!=='0'){if(v&&P){iL.value=centFmt(Math.round(v/P*100)/100);iL.dataset.auto='1'}else if(iL.dataset.auto==='1')iL.value=''}
+  onCh&&onCh()};
+  iL.addEventListener('input',()=>{iL.dataset.auto='0';if(iP.dataset.auto!=='0')iP.dataset.auto='1';up('L')});iP.addEventListener('input',()=>{iP.dataset.auto='0';if(iL.dataset.auto!=='0')iL.dataset.auto='1';up('P')});return up}
+function chipsPosto(box,inp,v){const L=postosDe(v);box.innerHTML=L.map(p=>`<button type="button" class="v2chip" data-posto="${esc(p)}">${esc(p)}</button>`).join('');box.hidden=!L.length;
+  box.onclick=e=>{const b=e.target.closest('[data-posto]');if(!b)return;inp.value=b.dataset.posto;box.querySelectorAll('[data-posto]').forEach(x=>x.classList.toggle('on',x===b))};
+  inp.addEventListener('input',()=>box.querySelectorAll('[data-posto]').forEach(x=>x.classList.toggle('on',K(x.dataset.posto)===K(inp.value))))}
 
 // ---------- ligação entre lançamentos e veículos
 function doVeic(t,v){if(!t||t.tipo!=='d'||t.adiant)return false;if(t.veic)return t.veic===v.id;const a=K(v.apelido);return !!a&&catsDe(t).some(c=>K(c)===a)}
@@ -3915,7 +3929,7 @@ function renderVeic(v){
     const comL=F.filter(t=>+t.litros>0),pl=comL.length?comL.reduce((s,t)=>s+t.valor,0)/comL.reduce((s,t)=>s+(+t.litros),0):null;
     corpo=`<div class="vh-kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="vh-kpi"><small>Média</small><b class="ac" style="font-size:17px">${c.media?fmtN(c.media):'—'}</b><span>km/L</span></div><div class="vh-kpi"><small>Preço médio</small><b style="font-size:17px">${pl?brl(pl):'—'}</b><span>por litro</span></div><div class="vh-kpi"><small>No mês</small><b style="font-size:17px">${fmtN(litM)} L</b><span>abastecidos</span></div></div>
       <div class="sec"><h2>Abastecimentos</h2></div>
-      ${F.length?`<div class="vh-list">${F.map(t=>{const kl=c.per[t.id];return `<button type="button" class="vh-row" data-vt="${t.id}"><span class="ic">${SV('fuel')}</span><span class="tx"><b>${fmtD(dDe(t))} · ${brl(t.valor)}</b><small>${[t.litros?fmtN(+t.litros)+' L':'',t.litros?brl(t.valor/t.litros)+'/L':'',t.odo?fmtKm(t.odo):'',t.comb||''].filter(Boolean).join(' · ')||'sem litros e odômetro'}</small></span><span class="kml ${kl?'':'p'}">${kl?fmtN(kl)+' km/L':t.cheio===false?'parcial':'—'}</span></button>`}).join('')}</div>`:`<div class="vh-list"><div class="vh-row"><span class="tx"><small>Nenhum abastecimento ainda.</small></span></div></div>`}
+      ${F.length?`<div class="vh-list">${F.map(t=>{const kl=c.per[t.id];return `<button type="button" class="vh-row" data-vt="${t.id}"><span class="ic">${SV('fuel')}</span><span class="tx"><b>${fmtD(dDe(t))} · ${brl(t.valor)}</b><small>${[t.litros?fmtN(+t.litros)+' L':'',t.precoL?'R$ '+milFmt(+t.precoL)+'/L':t.litros?brl(t.valor/t.litros)+'/L':'',t.odo?fmtKm(t.odo):'',t.comb||'',t.posto||''].filter(Boolean).join(' · ')||'sem litros e odômetro'}</small></span><span class="kml ${kl?'':'p'}">${kl?fmtN(kl)+' km/L':t.cheio===false?'parcial':'—'}</span></button>`}).join('')}</div>`:`<div class="vh-list"><div class="vh-row"><span class="tx"><small>Nenhum abastecimento ainda.</small></span></div></div>`}
       <div class="vh-nota">O consumo é calculado entre dois tanques cheios: km rodados ÷ litros colocados nesse intervalo. Abastecimento parcial entra no gasto e o consumo fecha no próximo tanque cheio.</div>`;
   }else{
     const G=[...lt].sort((x,y)=>dDe(y).localeCompare(dDe(x))||(y.criado||0)-(x.criado||0));const grupos={};G.forEach(t=>{const m=ym(dDe(t));(grupos[m]=grupos[m]||[]).push(t)});
@@ -3948,7 +3962,10 @@ function novoGasto(vid,tipo0){
   <div id="vgP2" hidden>
     <button type="button" class="v2res1" id="vgRes"></button>
     <div id="vgComb">
-      <div class="two"><div><label>Litros</label><input id="vgL" inputmode="numeric" placeholder="0,00" autocomplete="off"></div><div><label>Odômetro agora (km)</label><input id="vgO" inputmode="numeric" placeholder="${kmFmt(odoAtual(v))||'0'}" autocomplete="off"></div></div>
+      <div class="two"><div><label>Litros</label><input id="vgL" inputmode="numeric" placeholder="0,00" autocomplete="off"></div><div><label>Preço do litro (R$)</label><input id="vgPr" inputmode="numeric" placeholder="0,000" autocomplete="off"></div></div>
+      <div class="vh-nota" style="margin:4px 2px 0">Preencha litros ou preço do litro: o outro o app calcula pelo valor pago.</div>
+      <label>Odômetro agora (km)</label><input id="vgO" inputmode="numeric" placeholder="${kmFmt(odoAtual(v))||'0'}" autocomplete="off">
+      <label>Posto</label><input id="vgPo" maxlength="40" placeholder="Nome do posto" autocomplete="off"><div class="v2chips" id="vgPoC" style="margin-top:8px"></div>
       <div class="vg-lab">Combustível</div><div class="v2chips" id="vgC">${COMBS.map(c=>`<button type="button" class="v2chip ${c===comb?'on':''}" data-vgc="${c}">${c}</button>`).join('')}</div>
       <button type="button" class="vf-sw on" id="vgCh"><span>Completei o tanque</span><span class="sw2"><i></i></span></button>
       <div class="vg-calc"><div><small>Rodou</small><b id="vgR">—</b></div><div><small>Preço/L</small><b id="vgPL">—</b></div><div><small>Consumo</small><b class="ac" id="vgK">—</b></div></div>
@@ -3962,7 +3979,7 @@ function novoGasto(vid,tipo0){
     <div class="actions"><button type="button" class="btn sec2" id="vgBack">Voltar</button><button type="button" class="btn" id="vgSave">Salvar gasto</button></div>
   </div>`;
   const $=q=>sh.querySelector(q);
-  mascara($('#vgL'),'cent');mascara($('#vgO'),'km');mascara($('#vgO2'),'km');
+  mascara($('#vgL'),'cent');mascara($('#vgPr'),'mil');mascara($('#vgO'),'km');mascara($('#vgO2'),'km');chipsPosto($('#vgPoC'),$('#vgPo'),v);
   const valor=()=>(+s||0)/100;
   const fmt=()=>{$('#vgVal').innerHTML=`<small>Valor</small><b>${brl(valor())}</b>`};
   const isCard=()=>$('#vgConta').value.startsWith('card:');
@@ -3971,14 +3988,14 @@ function novoGasto(vid,tipo0){
   const calc=()=>{const Lt=centNum($('#vgL').value),O=kmNum($('#vgO').value),c=consumo(v),ult=c.ult;
     const base=ult?+ult.odo:0,rod=O&&base&&O>base?O-base:0;
     let acc=Lt;if(ult){txV(v).forEach(t=>{if(vtipoDe(t)==='comb'&&+t.litros>0&&+t.odo>base&&t.cheio===false)acc+=+t.litros})}
-    $('#vgR').textContent=rod?fmtKm(rod):'—';$('#vgPL').textContent=Lt&&valor()?brl(valor()/Lt):'—';
+    const Pr=milNum($('#vgPr').value);$('#vgR').textContent=rod?fmtKm(rod):'—';$('#vgPL').textContent=Pr?'R$ '+milFmt(Pr):Lt&&valor()?brl(valor()/Lt):'—';
     $('#vgK').textContent=!cheio?'no próximo cheio':rod&&acc?fmtN(rod/acc)+' km/L':'—';
     $('#vgUlt').textContent=ult?`Último tanque cheio: ${fmtKm(ult.odo)} em ${fmtD(dDe(ult))}.`:'Primeiro tanque cheio com odômetro: o consumo aparece a partir do próximo.'};
   const prev=()=>{$('#vgCs').innerHTML=`<span class="pri">${esc(catCanon(TP(tipo)[1]))}</span><span>${esc(v.apelido)}</span><span>${isCard()?'cartão':esc($('#vgConta').value)} · ${pago&&!isCard()?'pago':'pendente'}</span>`};
   const passo=n=>{$('#vgP1').hidden=n!==1;$('#vgP2').hidden=n!==2;$('#vgT').innerHTML=`Novo gasto do veículo <span class="v2step">${n} de 2</span>`;
     if(n===2){$('#vgRes').innerHTML=`<span><small>${esc(TP(tipo)[1])} · ${esc(v.apelido)}</small><b class="neg">${brl(valor())}</b></span><span class="ed">${SV('pencil')}Alterar</span>`;
       $('#vgComb').hidden=tipo!=='comb';$('#vgOut').hidden=tipo==='comb';$('#vgD').placeholder=tipo==='comb'?'Ex.: Posto do centro':'Ex.: '+({manut:'Troca de óleo',ipva:'IPVA 1ª parcela',seg:'Seguro anual',est:'Estacionamento',lav:'Lavagem completa',multa:'Multa de trânsito'}[tipo]||'Descrição');
-      upPg();calc();prev()}sh.scrollTop=0};
+      upPg();if(typeof trio==='function'){if($('#vgL').dataset.auto==='1')trio('P');else if($('#vgPr').dataset.auto==='1')trio('L')}calc();prev()}sh.scrollTop=0};
   fmt();
   $('#vgKeys').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(k==='⌫')s=s.slice(0,-1);else{if((s+k).replace(/^0+/,'').length>9)return;s=(s+k).replace(/^0+/,'')}fmt()};
   sh.addEventListener('click',e=>{
@@ -3990,7 +4007,7 @@ function novoGasto(vid,tipo0){
     if(e.target.closest('#vgRes')||e.target.closest('#vgBack')){passo(1);return}
     if(e.target.closest('#vgNext')){if(!(valor()>0)){toast('Digite o valor');return}passo(2);return}
   });
-  ['#vgL','#vgO'].forEach(q=>$(q).addEventListener('input',calc));
+  const trio=ligaTrio(valor,$('#vgL'),$('#vgPr'),calc);$('#vgO').addEventListener('input',calc);
   $('#vgConta').addEventListener('change',()=>{upPg();prev()});
   $('#vgSave').onclick=async()=>{
     const val=Math.round(valor()*100)/100,d=$('#vgDt').value;if(!(val>0)||!d){toast('Confira o valor e a data');return}
@@ -3998,8 +4015,8 @@ function novoGasto(vid,tipo0){
     const O=tipo==='comb'?kmNum($('#vgO').value):kmNum($('#vgO2').value),Lt=centNum($('#vgL').value);
     if(tipo==='comb'&&Lt&&!O&&cheio){toast('Informe o odômetro para calcular o consumo');return}
     const cat=catCanon(T[1]);const tags=K(cat)===K(v.apelido)?[]:[v.apelido];
-    let it={desc:($('#vgD').value||'').trim()||(tipo==='comb'?'Abastecimento':T[1]),valor:val,tipo:'d',cat,tags,conta,parc:null,tot:null,fixa:false,grupo:null,criado:Date.now(),d,status:card?'pendente':(pago?'pago':'pendente'),veic:v.id,vtipo:tipo};
-    if(tipo==='comb'){if(Lt)it.litros=Lt;it.cheio=cheio;it.comb=comb}
+    let it={desc:($('#vgD').value||'').trim()||(tipo==='comb'?(($('#vgPo').value||'').trim()?'Abastecimento · '+($('#vgPo').value||'').trim():'Abastecimento'):T[1]),valor:val,tipo:'d',cat,tags,conta,parc:null,tot:null,fixa:false,grupo:null,criado:Date.now(),d,status:card?'pendente':(pago?'pago':'pendente'),veic:v.id,vtipo:tipo};
+    if(tipo==='comb'){const Pr=milNum($('#vgPr').value);if(Lt)it.litros=Lt;if(Pr)it.precoL=Pr;else if(Lt)it.precoL=Math.round(val/Lt*1000)/1000;const po=($('#vgPo').value||'').trim().replace(/\s+/g,' ');if(po){const ex=postosDe(null).find(x=>K(x)===K(po));it.posto=ex||po.charAt(0).toUpperCase()+po.slice(1)}it.cheio=cheio;it.comb=comb}
     if(O)it.odo=O;
     if(card){const fat=faturaDe(card,d);it={...it,cartao:card.id,dc:d,fatura:fat,d:vencDe(card,fat)}}
     const b=$('#vgSave');b.disabled=true;b.textContent='Salvando…';
@@ -4117,9 +4134,12 @@ function ligaForm(t){
     const ch=box?box.querySelector('#fvCh')?.classList.contains('on'):(o?o.cheio!==false:true);
     if(!box){box=document.createElement('div');box.id='fVeic';box.className='vf-box';const a2=sh.querySelector('.v2opts')||sh.querySelector('.catpick');(sh.querySelector('.v2chips')||a2).after(box)}
     box.dataset.sig=sig;
-    box.innerHTML=`<div class="t">Veículo: ${esc(v.apelido)}</div><div class="two">${comb?`<div><label>Litros</label><input id="fvL" inputmode="numeric" placeholder="0,00" value="${esc(lv||'')}" autocomplete="off"></div>`:''}<div><label>Odômetro (km)</label><input id="fvO" inputmode="numeric" placeholder="${kmFmt(odoAtual(v))||'0'}" value="${esc(ov_||'')}" autocomplete="off"></div></div>
+    const pv=box?box.querySelector('#fvP')?.value:o&&o.precoL?milFmt(+o.precoL):'',pov=box?box.querySelector('#fvPo')?.value:o&&o.posto?o.posto:'';
+    box.innerHTML=`<div class="t">Veículo: ${esc(v.apelido)}</div>${comb?`<div class="two"><div><label>Litros</label><input id="fvL" inputmode="numeric" placeholder="0,00" value="${esc(lv||'')}" autocomplete="off"></div><div><label>Preço do litro (R$)</label><input id="fvP" inputmode="numeric" placeholder="0,000" value="${esc(pv||'')}" autocomplete="off"></div></div>`:''}<label>Odômetro (km)</label><input id="fvO" inputmode="numeric" placeholder="${kmFmt(odoAtual(v))||'0'}" value="${esc(ov_||'')}" autocomplete="off">
+      ${comb?`<label>Posto</label><input id="fvPo" maxlength="40" placeholder="Nome do posto" value="${esc(pov||'')}" autocomplete="off"><div class="v2chips" id="fvPoC" style="margin-top:8px"></div>`:''}
       ${comb?`<button type="button" class="vf-sw ${ch?'on':''}" id="fvCh"><span>Completei o tanque</span><span class="sw2"><i></i></span></button>`:''}<div class="h">Opcional. Preenchendo, o gasto também alimenta o consumo e o odômetro em Meus Veículos.</div>`;
-    box.querySelectorAll('#fvL').forEach(i=>mascara(i,'cent'));box.querySelectorAll('#fvO').forEach(i=>mascara(i,'km'));
+    box.querySelectorAll('#fvL').forEach(i=>mascara(i,'cent'));box.querySelectorAll('#fvP').forEach(i=>mascara(i,'mil'));box.querySelectorAll('#fvO').forEach(i=>mascara(i,'km'));
+    if(comb){const iL=box.querySelector('#fvL'),iP=box.querySelector('#fvP');if(iL.value&&!iP.value)iP.dataset.auto='1';ligaTrio(()=>{const f=sh.querySelector('#fVal');return f?(parseFloat(String(f.value).replace(/\./g,'').replace(',','.'))||0):0},iL,iP);chipsPosto(box.querySelector('#fvPoC'),box.querySelector('#fvPo'),v)}
     const sw=box.querySelector('#fvCh');if(sw)sw.onclick=()=>sw.classList.toggle('on');
     sh._veicBox={v,comb}};
   desenha();
@@ -4130,7 +4150,7 @@ window.VEIC_X=function(){const sh=document.getElementById('sheet');if(!sh)return
   const box=sh.querySelector('#fVeic');const Lt=b.comb?centNum(box?.querySelector('#fvL')?.value):0,O=kmNum(box?.querySelector('#fvO')?.value);
   const sw=box?.querySelector('#fvCh');const out={veic:b.v.id};
   const cats=(sh._cats||[]);const ti=cats.map(c=>vtipoDe({cat:c,tags:[]})).find(x=>x!=='outro');out.vtipo=ti||'outro';
-  if(b.comb){out.litros=Lt||null;out.cheio=sw?sw.classList.contains('on'):true}else{out.litros=null}
+  if(b.comb){out.litros=Lt||null;out.cheio=sw?sw.classList.contains('on'):true;const P=milNum(box?.querySelector('#fvP')?.value);out.precoL=P||null;const po=(box?.querySelector('#fvPo')?.value||'').trim().replace(/\s+/g,' ');out.posto=po?(postosDe(null).find(x=>K(x)===K(po))||po.charAt(0).toUpperCase()+po.slice(1)):null}else{out.litros=null}
   out.odo=O||null;return out};
 const _of=openForm;window.openForm=openForm=function(t,...a){const r=_of(t,...a);try{ligaForm(t)}catch(e){console.error(e)}return r};
 
