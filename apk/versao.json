@@ -1,12 +1,12 @@
 {
-  "versao": "2.1.6",
-  "codigo": 29,
-  "data": "2026-12-30",
-  "url": "https://meudinheiro.dev.br/apk/MeuDinheiro-2.1.6.apk",
-  "banner": "https://meudinheiro.dev.br/apk/banners/2.1.6.jpg",
+  "versao": "3.0.0",
+  "codigo": 30,
+  "data": "2027-01-01",
+  "url": "https://meudinheiro.dev.br/apk/MeuDinheiro-3.0.0.apk",
+  "banner": "https://meudinheiro.dev.br/apk/banners/3.0.jpg",
   "novidades": [
-    "Campos mais fáceis de ver, no claro e no escuro",
-    "Novidades em imagem no histórico de versões",
-    "Feche as janelas arrastando para baixo"
+    "Nova área Meus Veículos: carro e moto com consumo, custo por km e vencimentos",
+    "Gasto do veículo com teclado próprio, litros e odômetro",
+    "Tudo integrado ao Meu Dinheiro, com a categoria do tipo e a do veículo"
   ]
 }
