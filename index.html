@@ -2489,7 +2489,7 @@ const TELE={
 };
 
 // ---------- banners das novidades (imagens hospedadas no site)
-const BANNERS={'3.0.0':'3.0','2.1.6':1,'2.1.5':1,'2.1.4':1,'2.1.3':1,'2.1.2':1,'2.1.1':1,'2.1.0':'2.1','2.0.0':'2.0','1.4.4':1,'1.4.2':1,'1.4.1':1,'1.4.0':1,'1.3.1':1,'1.3.0':1,'1.2.0':1,'1.1.0':1};
+const BANNERS={'3.0.5':1,'3.0.4':1,'3.0.3':1,'3.0.2':1,'3.0.1':1,'3.0.0':'3.0','2.1.6':1,'2.1.5':1,'2.1.4':1,'2.1.3':1,'2.1.2':1,'2.1.1':1,'2.1.0':'2.1','2.0.0':'2.0','1.4.4':1,'1.4.2':1,'1.4.1':1,'1.4.0':1,'1.3.1':1,'1.3.0':1,'1.2.0':1,'1.1.0':1};
 function bannerUrl(v){const b=BANNERS[v];return b?'https://meudinheiro.dev.br/apk/banners/'+(b===1?v:b)+'.jpg':''}
 function bannerMini(v){const u=bannerUrl(v);if(!u)return '';
   return `<button type="button" class="nv-ban" data-ban="${u}"><img src="${u}" alt="" loading="lazy" onerror="this.closest('.nv-ban').remove()"><span>Ver em imagem</span></button>`}
@@ -2886,6 +2886,12 @@ async function estenderFixas(){
 }
 // ---------- novidades por versão
 const NOVIDADES=[
+  {v:'3.0.5',data:'01/01/2027',itens:[
+    ['🏦','<b>Financiamento e consórcio</b>: informe se o veículo está quitado, financiado ou em consórcio, com valor da parcela, parcela atual e total. O app mostra quantas faltam e quanto falta pagar.'],
+    ['🔗','<b>Vincular parcelas que já estão no Meu Dinheiro</b>: escolha a conta parcelada e todas as parcelas, pagas e futuras, passam a contar no veículo, sem mudar valores nem saldo.'],
+    ['📅','<b>Criar as parcelas que faltam</b>: para quem começa agora, o app pode lançar as próximas parcelas no Meu Dinheiro, já ligadas ao veículo.']]},
+  {v:'3.0.4',data:'01/01/2027',itens:[
+    ['✨','<b>Novidades em imagem no aviso de atualização</b>: quando sair uma versão nova, o aviso mostra a imagem com o que mudou. Toque nela para ver maior.']]},
   {v:'3.0.3',data:'01/01/2027',itens:[
     ['🧾','<b>Preço do litro e posto</b>: no abastecimento, informe o preço do litro ou os litros e o app calcula o outro pelo valor pago. O nome do posto fica salvo e os últimos postos aparecem como sugestão.']]},
   {v:'3.0.2',data:'01/01/2027',itens:[
@@ -3040,7 +3046,7 @@ function checarNovidades(){
   setTimeout(()=>abrirNovidades(vista||NOVIDADES[1]?.v),600);
 }
 // ---------- sobre
-const APP_VER='3.0.3',APP_VERSAO=APP_VER;{const vt=document.getElementById('verTag');if(vt)vt.textContent='v'+APP_VER;document.querySelectorAll('.vtxt').forEach(x=>x.textContent=APP_VERSAO)}
+const APP_VER='3.0.5',APP_VERSAO=APP_VER;{const vt=document.getElementById('verTag');if(vt)vt.textContent='v'+APP_VER;document.querySelectorAll('.vtxt').forEach(x=>x.textContent=APP_VERSAO)}
 function abrirSobre(){Testers.atualizar();
   document.querySelectorAll('.ov.sobre-ov').forEach(x=>x.remove());
   const ov=document.createElement('div');ov.className='ov ov2 open sobre-ov';
@@ -3218,7 +3224,7 @@ body.selon .tabs-dock .fab{display:none}
 .v2steps .k2{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:7px;background:var(--field);font-weight:650;white-space:nowrap}.v2steps .k2 svg{width:14px;height:14px}
 .v2link svg{width:18px;height:18px;flex:none}
 .v2link{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--field);font-weight:650;font-size:14px;word-break:break-all;color:var(--accent);text-decoration:none}
-.v2os{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--field);margin-top:10px}.sheet:has(>.v2stick)>.v2stick+*{padding-right:48px!important;box-sizing:border-box}.sheet:has(>.v2stick) .nv-head .m{white-space:normal!important}.v2stick{position:sticky;top:0;z-index:6;height:0;display:flex;justify-content:flex-end;pointer-events:none}.v2stick button{pointer-events:auto;width:38px;height:38px;border-radius:50%;border:0;background:var(--field);color:var(--ink);font-size:16px;font-weight:700;margin-top:2px;box-shadow:0 2px 8px rgba(22,20,46,.12);cursor:pointer}.v2alerta{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:12px;border-radius:14px;background:color-mix(in srgb,#e5484d 12%,var(--solid));color:var(--ink);font-size:14px;line-height:1.45}.v2alerta svg{width:20px;height:20px;flex:none;color:#c62a2f;margin-top:1px}#v2apk{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}#v2apk svg{width:18px;height:18px}.v2os button{flex:1;border:0;background:transparent;padding:8px;border-radius:10px;font-weight:650;color:var(--muted);cursor:pointer}.v2os button.on{background:var(--solid);color:var(--ink);box-shadow:0 1px 3px rgba(22,20,46,.12)}
+.v2os{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--field);margin-top:10px}.sheet:has(>.v2stick)>.v2stick+*{padding-right:48px!important;box-sizing:border-box}.sheet:has(>.v2stick) .nv-head .m{white-space:normal!important}.v2upd-ban{display:block;position:relative;width:100%;margin:14px 0 0;padding:0;border:0;background:none;border-radius:18px;overflow:hidden;cursor:zoom-in}.v2upd-ban img{display:block;width:100%;max-height:46vh;object-fit:cover;object-position:top;border-radius:18px}.v2upd-ban span{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px}.v2stick{position:sticky;top:0;z-index:6;height:0;display:flex;justify-content:flex-end;pointer-events:none}.v2stick button{pointer-events:auto;width:38px;height:38px;border-radius:50%;border:0;background:var(--field);color:var(--ink);font-size:16px;font-weight:700;margin-top:2px;box-shadow:0 2px 8px rgba(22,20,46,.12);cursor:pointer}.v2alerta{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:12px;border-radius:14px;background:color-mix(in srgb,#e5484d 12%,var(--solid));color:var(--ink);font-size:14px;line-height:1.45}.v2alerta svg{width:20px;height:20px;flex:none;color:#c62a2f;margin-top:1px}#v2apk{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}#v2apk svg{width:18px;height:18px}.v2os button{flex:1;border:0;background:transparent;padding:8px;border-radius:10px;font-weight:650;color:var(--muted);cursor:pointer}.v2os button.on{background:var(--solid);color:var(--ink);box-shadow:0 1px 3px rgba(22,20,46,.12)}
 
 /* campos visíveis em todos os temas */
 :root{--fld-brd:rgba(22,20,46,.18)}
@@ -3675,6 +3681,7 @@ async function buscarAtualizacao(manual){
   const ovU=folha('v2upd'),sh=ovU.querySelector('.sheet');
   sh.innerHTML=`<h3>Nova versão disponível<button class="v2x" data-v2x aria-label="Fechar">✕</button></h3>
     <div class="v2upd-v"><span>Você tem <b>${APP_VER}</b></span>${svg('right')}<span>Nova <b>${esc(j.versao)}</b></span></div>
+    ${j.banner?`<button type="button" class="v2upd-ban" data-ban="${esc(j.banner)}" aria-label="Ver as novidades em imagem"><img src="${esc(j.banner)}" alt="Novidades da versão ${esc(j.versao)}" onerror="this.closest('.v2upd-ban').remove()"><span>Toque para ampliar</span></button>`:''}
     ${Array.isArray(j.novidades)&&j.novidades.length?`<div class="k" style="margin:14px 0 6px">O que mudou</div><ul class="v2upd-l">${j.novidades.slice(0,6).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
     <div class="s" style="margin-top:12px">Toque em Baixar agora. Quando o download terminar, abra o arquivo e toque em <b>Atualizar</b>. Seus dados continuam no aparelho.</div>
     <div class="actions"><button class="btn sec2" data-up="later">Depois</button><button class="btn" data-up="go">Baixar agora</button></div>`;
@@ -3726,6 +3733,7 @@ try{render()}catch(e){console.error(e)}
 <style id="veic-css">
 .vbeta{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:var(--accent);color:var(--on-accent,#fff);vertical-align:middle;margin-left:8px;line-height:1.2}.v2tit .vbeta{font-size:12px;position:relative;top:-3px}.vh-betah{font-size:12.5px;color:var(--muted);margin:-6px 2px 12px;line-height:1.45}
 .vh-cta2{cursor:pointer}.vh-cta2 .vx{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--field);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}.vh-cta{position:relative;display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:14px 48px 14px 14px;border-radius:20px;border:1.5px dashed var(--fld-brd);background:var(--card)}.vh-cta .ic{width:46px;height:46px;border-radius:14px;background:var(--accent);color:var(--on-accent,#fff);display:flex;align-items:center;justify-content:center;flex:none}.vh-cta .ic svg{width:24px;height:24px}.vh-cta b{display:block;font-size:15px}.vh-cta small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.4}.vh-cta .go{margin-top:8px;padding:8px 14px;min-height:40px;font-size:13.5px}.vh-cta .x{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:0;background:var(--field);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}
+.vh-fin{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px}.vh-fin .l1{display:flex;justify-content:space-between;gap:10px}.vh-fin small{display:block;font-size:12px;color:var(--muted)}.vh-fin b{font-size:19px;font-weight:800}.vh-fin .fbar{height:10px;border-radius:99px;background:var(--field);margin:12px 0 8px;overflow:hidden}.vh-fin .fbar i{display:block;height:100%;background:var(--accent);border-radius:99px}.vh-fin .l2{display:flex;justify-content:space-between;font-size:13.5px}.vh-fin .l2 b{font-size:13.5px}.vh-fin .l3{font-size:12px;color:var(--muted);margin-top:6px}
 .vh-chips{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}
 .vh-chips::-webkit-scrollbar{display:none}
 .vh-chips .v2chip{flex:none}
@@ -3818,8 +3826,9 @@ button.vh-row{cursor:pointer}
 <script id="veic-layer">
 (()=>{
 const SV=(n,w)=>window.V2SVG(n,w);
-const TIPOS=[['comb','Combustível','fuel'],['manut','Manutenção','wrench'],['ipva','IPVA e taxas','doc'],['seg','Seguro','shield'],['est','Estacionamento e pedágio','park'],['lav','Lavagem','drop'],['multa','Multa','alert'],['outro','Outros','more']];
-const TP=id=>TIPOS.find(t=>t[0]===id)||TIPOS[7];
+const TIPOS=[['comb','Combustível','fuel'],['manut','Manutenção','wrench'],['ipva','IPVA e taxas','doc'],['seg','Seguro','shield'],['est','Estacionamento e pedágio','park'],['lav','Lavagem','drop'],['multa','Multa','alert'],['fin','Financiamento','bank'],['cons','Consórcio','layers'],['outro','Outros','more']];
+const TP=id=>TIPOS.find(t=>t[0]===id)||TIPOS[TIPOS.length-1];
+const ehParc=id=>id==='fin'||id==='cons';
 const COMBS=['Gasolina','Etanol','Diesel','GNV','Elétrico'];
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const VS=()=>Array.isArray(CFG.veiculos)?CFG.veiculos:[];
@@ -3859,6 +3868,8 @@ function vtipoDe(t){if(t.vtipo&&TIPOS.some(x=>x[0]===t.vtipo))return t.vtipo;con
   if(/estacion|pedag|zona azul|parking|sem parar|conectcar/.test(txt))return 'est';
   if(/lavag|lava jato|lavajato/.test(txt))return 'lav';
   if(/multa|infrac/.test(txt))return 'multa';
+  if(/consorc/.test(txt))return 'cons';
+  if(/financ|prestacao do carro|parcela do carro|parcela da moto/.test(txt))return 'fin';
   return 'outro'}
 function odoAtual(v){let m=+v.odo||0;txV(v).forEach(t=>{if(+t.odo>m)m=+t.odo});return m}
 function consumo(v){
@@ -3869,11 +3880,55 @@ function consumo(v){
   const ultCheio=[...f].reverse().find(t=>t.cheio!==false);
   return {media:l?km/l:null,n:u.length,per,ult:ultCheio||null}}
 function custoKm(v){
-  const lim=addMonths(todayStr(),-12),L=txV(v).filter(t=>dDe(t)>=lim);
+  const lim=addMonths(todayStr(),-12),L=txV(v).filter(t=>dDe(t)>=lim&&!ehParc(vtipoDe(t)));
   const odos=L.map(t=>+t.odo).filter(x=>x>0);if(v.odoEm&&v.odoEm>=lim&&+v.odo>0)odos.push(+v.odo);
   if(odos.length<2)return null;const km=Math.max(...odos)-Math.min(...odos);if(km<50)return null;
   const tot=L.reduce((s,t)=>s+t.valor,0);return {v:tot/km,km}}
 
+// ---------- financiamento / consórcio
+function serieFin(v){const L=txV(v).filter(t=>ehParc(vtipoDe(t))&&t.grupo&&t.tot);if(!L.length)return null;
+  const g={};L.forEach(t=>{(g[t.grupo]=g[t.grupo]||[]).push(t)});let gid=v.fin&&v.fin.grupo&&g[v.fin.grupo]?v.fin.grupo:Object.keys(g).sort((a,b)=>g[b].length-g[a].length)[0];
+  const S=g[gid].sort((a,b)=>(a.parc||0)-(b.parc||0)),tot=Math.max(...S.map(t=>+t.tot||0)),pagas=S.filter(t=>t.status==='pago'),pend=S.filter(t=>t.status!=='pago');
+  const prox=pend.sort((a,b)=>dDe(a).localeCompare(dDe(b)))[0]||null,ult=S[S.length-1];
+  const minP=Math.min(...S.map(t=>+t.parc||1));const pagN=Math.min(tot,Math.max(pagas.length+minP-1,pagas.reduce((m,t)=>Math.max(m,+t.parc||0),0)));
+  return {modo:vtipoDe(S[0]),tot,pagas:pagN,faltam:Math.max(0,tot-pagN),valor:(prox||ult).valor,restante:pend.reduce((s,t)=>s+t.valor,0),prox,fim:ult?dDe(ult):null,serie:true}}
+function finManual(v){const f=v.fin;if(!f||!f.modo||f.modo==='quitado'||!f.total)return null;
+  const k=ym(todayStr()),adv=f.ref?Math.max(0,ymDiff(f.ref,k)):0,atual=Math.min(+f.total,(+f.atual||1)+adv),pagas=atual-1,faltam=Math.max(0,+f.total-pagas);
+  return {modo:f.modo,tot:+f.total,pagas,faltam,valor:+f.parcela||0,restante:faltam*(+f.parcela||0),prox:null,fim:f.ref?ymAdd(f.ref,+f.total-(+f.atual||1))+'-01':null,serie:false}}
+function finInfo(v){return serieFin(v)||finManual(v)}
+function cardFin(v){const F=finInfo(v),modo=F?.modo||v.fin?.modo;
+  if(!F){if(v.fin&&v.fin.modo==='quitado')return '';
+    return `<div class="sec"><h2>Financiamento</h2></div><div class="vh-list"><button type="button" class="vh-row" data-vfl="${v.id}"><span class="ic">${SV('link')}</span><span class="tx"><b>Já tem as parcelas no Meu Dinheiro?</b><small>Vincule o financiamento ou consórcio a este veículo</small></span></button><button type="button" class="vh-row" data-ve="${v.id}"><span class="ic">${SV('pencil')}</span><span class="tx"><b>Informar situação do veículo</b><small>Quitado, financiado ou consórcio</small></span></button></div>`}
+  const nome=modo==='cons'?'Consórcio':'Financiamento',pct=F.tot?Math.round(F.pagas/F.tot*100):0,inst=v.fin&&v.fin.inst?' · '+esc(v.fin.inst):'';
+  return `<div class="sec"><h2>${nome}${inst}</h2><span><button class="v2back" style="margin:0;padding:0" data-ve="${v.id}">Editar</button></span></div>
+  <div class="vh-fin"><div class="l1"><div><small>Parcela</small><b>${brl(F.valor)}</b></div><div style="text-align:right"><small>Pagas</small><b>${F.pagas} de ${F.tot}</b></div></div>
+    <div class="fbar"><i style="width:${pct}%"></i></div>
+    <div class="l2"><span>Faltam <b>${F.faltam}</b> parcela${F.faltam!==1?'s':''}</span><span>${brl(F.restante)} a pagar</span></div>
+    <div class="l3">${F.prox?`Próxima: ${fmtD(dDe(F.prox))}`:''}${F.fim?`${F.prox?' · ':''}Termina em ${monthLabel(F.fim.slice(0,7))}`:''}${F.serie?'':' · valores informados no cadastro'}</div>
+    ${F.serie?'':`<button type="button" class="v2back" style="margin:10px 0 0;padding:0" data-vfl="${v.id}">Vincular parcelas do Meu Dinheiro</button>`}</div>`}
+function vincularParcelas(v){
+  const usados=new Set(VS().filter(x=>x.id!==v.id).flatMap(x=>txV(x).map(t=>t.grupo).filter(Boolean)));
+  const g={};TX.forEach(t=>{if(t.tipo==='d'&&t.grupo&&+t.tot>=2&&!usados.has(t.grupo))(g[t.grupo]=g[t.grupo]||[]).push(t)});
+  const L=Object.entries(g).map(([id,l])=>{l.sort((a,b)=>(a.parc||0)-(b.parc||0));const f=l[0];return {id,l,desc:f.desc||catsDe(f)[0]||'Parcelado',valor:l[l.length-1].valor,tot:+f.tot,pagas:l.filter(t=>t.status==='pago').length,fim:dDe(l[l.length-1]),lig:l.every(t=>doVeic(t,v)),sug:/financ|consorc|carro|moto|veic|auto|banco|cdc/.test(norm(f.desc+' '+catsDe(f).join(' ')))}})
+    .filter(x=>x.fim>=addMonths(todayStr(),-24)).sort((a,b)=>(b.sug-a.sug)||b.fim.localeCompare(a.fim)).slice(0,25);
+  const ov=folhaV(),sh=ov.querySelector('.sheet');
+  sh.innerHTML=`<h3><span>Vincular parcelas · ${esc(v.apelido)}</span><button class="x" data-vx aria-label="Fechar">✕</button></h3>
+  <p class="vh-nota" style="margin:0 2px 10px">Escolha a conta parcelada do financiamento ou consórcio. Todas as parcelas dela, pagas e futuras, passam a ter a categoria “${esc(v.apelido)}” e aparecem neste veículo. Valores, datas e situação não mudam.</p>
+  ${L.length?`<div class="vh-list">${L.map(x=>`<button type="button" class="vh-row" data-vfp="${x.id}"><span class="ic">${SV(x.lig?'checkc':'layers')}</span><span class="tx"><b>${esc(x.desc)}</b><small>${brl(x.valor)} · ${x.pagas} de ${x.tot} pagas · até ${monthLabel(x.fim.slice(0,7))}${x.lig?' · já vinculada':''}</small></span></button>`).join('')}</div>`
+    :'<div class="vh-list"><div class="vh-row"><span class="tx"><small>Nenhuma conta parcelada encontrada no Meu Dinheiro.</small></span></div></div>'}`;
+  sh.addEventListener('click',e=>{const b=e.target.closest('[data-vfp]');if(!b)return;const x=L.find(y=>y.id===b.dataset.vfp);if(!x)return;
+    const modoSug=/consorc/.test(norm(x.desc))?'cons':(v.fin&&v.fin.modo==='cons'?'cons':'fin');
+    sh.innerHTML=`<h3><span>Vincular ${esc(x.desc)}?</span><button class="x" data-vx aria-label="Fechar">✕</button></h3>
+    <p style="line-height:1.5;margin:4px 2px 10px">${x.l.length} parcela${x.l.length>1?'s':''} (${x.pagas} paga${x.pagas!==1?'s':''}) vão aparecer em ${esc(v.apelido)}. Nada muda no saldo.</p>
+    <div class="vg-lab">É um</div><div class="v2chips" id="vfM">${[['fin','Financiamento'],['cons','Consórcio']].map(([k,n])=>`<button type="button" class="v2chip ${k===modoSug?'on':''}" data-vfm="${k}">${n}</button>`).join('')}</div>
+    <div class="actions"><button type="button" class="btn sec2" data-vx>Cancelar</button><button type="button" class="btn" id="vfOk">Vincular</button></div>`;
+    let modo=modoSug;sh.querySelector('#vfM').onclick=ev=>{const c=ev.target.closest('[data-vfm]');if(!c)return;modo=c.dataset.vfm;sh.querySelectorAll('[data-vfm]').forEach(y=>y.classList.toggle('on',y===c))};
+    sh.querySelector('#vfOk').onclick=async()=>{const bt=sh.querySelector('#vfOk');bt.disabled=true;bt.textContent='Vinculando…';
+      try{SALVANDO++;try{for(const t of x.l){const cs=catsDe(t);const tags=(t.tags||[]).slice();if(!cs.some(c=>K(c)===K(v.apelido)))tags.push(v.apelido);await db.doc('tx/'+t.id).update({tags,veic:v.id,vtipo:modo})}}finally{SALVANDO--;extRun=Date.now()}
+        CFG.veiculos=VS().map(y=>y.id===v.id?{...y,fin:{...(y.fin||{}),modo,grupo:x.id,parcela:x.valor,total:x.tot}}:y);await salvarCfg();
+        ov.remove();toast(`${x.l.length} parcelas vinculadas a ${v.apelido}`);render()}catch(er){bt.disabled=false;bt.textContent='Vincular';toast('Erro: '+(er.message||er))}};
+  });
+}
 // ---------- tela Meus Veículos
 state.veicSel=state.veicSel||null;state.veicAba=state.veicAba||'res';
 function veicAtual(){const L=VS();return L.find(v=>v.id===state.veicSel)||L[0]||null}
@@ -3895,12 +3950,12 @@ function renderVeic(v){
     <p>Controle combustível, manutenção, IPVA, seguro e outros gastos do carro ou da moto, com consumo médio pelo odômetro. Tudo que você lançar aqui entra também no Meu Dinheiro, com a categoria do tipo de gasto e a do veículo.</p>
     <button class="btn" data-vn="1">Cadastrar veículo</button></div>`;return}
   const a=veicAtual();state.veicSel=a.id;
-  const lt=txV(a),km=odoAtual(a),c=consumo(a),ck=custoKm(a),hoje=todayStr(),k=ym(hoje),ano=hoje.slice(0,4);
+  const hojeS=todayStr(),lt=txV(a).filter(t=>t.status==='pago'||dDe(t)<=hojeS),km=odoAtual(a),c=consumo(a),ck=custoKm(a),hoje=todayStr(),k=ym(hoje),ano=hoje.slice(0,4);
   const doMes=lt.filter(t=>ym(dDe(t))===k),doAno=lt.filter(t=>dDe(t).slice(0,4)===ano);
   const soma=l=>l.reduce((s,t)=>s+t.valor,0);
   const kmMes=(()=>{const o=doMes.map(t=>+t.odo).filter(x=>x>0);return o.length>1?Math.max(...o)-Math.min(...o):0})();
   const chips=L.map(x=>`<button type="button" class="v2chip ${x.id===a.id?'on':''}" data-vs="${x.id}">${esc(x.apelido)}</button>`).join('')+`<button type="button" class="v2chip" data-vn="1">+ Veículo</button>`;
-  const info=[{carro:'Carro',moto:'Moto',outro:'Veículo'}[a.tipo]||'Carro',a.ano,a.comb].filter(Boolean).join(' · ');
+  const info=[{carro:'Carro',moto:'Moto',outro:'Veículo'}[a.tipo]||'Carro',a.ano,a.comb,a.fin?{quitado:'Quitado',fin:'Financiado',cons:'Consórcio'}[a.fin.modo]:''].filter(Boolean).join(' · ');
   const hero=`<div class="vh-hero">${fotoHtml(a)}<div class="vh-info"><div class="vh-top"><div><div class="vh-nome">${esc(a.modelo||a.apelido)}</div><div class="vh-sub">${esc(info)}</div></div>${a.placa?`<span class="vh-placa">${esc(a.placa)}</span>`:''}</div>
     <div class="vh-odo"><div><small>ODÔMETRO</small><b>${km?fmtKm(km):'—'}</b></div><button class="btn" data-vkm="${a.id}">Atualizar km</button></div>
     <div class="vh-acts"><button class="btn" data-vg="comb">${SV('fuel')} Abastecer</button><button class="btn sec2" data-vg="">Outro gasto</button></div></div></div>`;
@@ -3916,6 +3971,7 @@ function renderVeic(v){
       <div class="vh-kpi"><small>Custo por km</small><b>${ck?brl(ck.v):'—'}</b><span>${ck?'gastos ÷ '+fmtKm(ck.km)+' (12 meses)':'informe o odômetro nos gastos'}</span></div>
       <div class="vh-kpi"><small>Gasto em ${MESES[+k.slice(5,7)-1]}</small><b>${brl(soma(doMes))}</b><span>${kmMes?'rodou '+fmtKm(kmMes):doMes.length+' lançamento'+(doMes.length!==1?'s':'')}</span></div>
       <div class="vh-kpi"><small>Gasto em ${ano}</small><b>${brl(soma(doAno))}</b><span>todos os tipos</span></div></div>
+      ${cardFin(a)}
       <div class="sec"><h2>Vencimentos</h2><span><button class="v2back" style="margin:0;padding:0" data-ve="${a.id}">Editar</button></span></div>
       ${av.length?`<div class="vh-list">${av.map(x=>`<div class="vh-row"><span class="ic">${SV(x.ic)}</span><span class="tx"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><span class="vtag ${x.c}">${x.st}</span></div>`).join('')}</div>`
         :`<div class="vh-list"><button type="button" class="vh-row" data-ve="${a.id}"><span class="ic">${SV('calendar')}</span><span class="tx"><b>Cadastre IPVA, licenciamento e seguro</b><small>para acompanhar os vencimentos aqui</small></span></button></div>`}
@@ -4033,7 +4089,7 @@ async function salvarCfg(){await db.doc('cfg/geral').set({...CFG})}
 
 // ---------- cadastro / edição do veículo
 function editarVeic(id){
-  const ant=id?vById(id):null,ov=folhaV(),sh=ov.querySelector('.sheet');let foto=ant?((CFG.veicFotos||{})[ant.id]||null):null,tipo=ant?.tipo||'carro',comb=ant?.comb||'Flex';
+  const ant=id?vById(id):null,ov=folhaV(),sh=ov.querySelector('.sheet');let fmodo=ant?.fin?.modo||'quitado';const serie0=ant?!!serieFin(ant):false;let foto=ant?((CFG.veicFotos||{})[ant.id]||null):null,tipo=ant?.tipo||'carro',comb=ant?.comb||'Flex';
   const mesOpts=(sel)=>`<option value="">Não informar</option>`+MESES.map((m,i)=>`<option value="${i+1}" ${+sel===i+1?'selected':''}>${m.charAt(0).toUpperCase()+m.slice(1)}</option>`).join('');
   sh.innerHTML=`<h3><span>${ant?'Editar veículo':'Novo veículo'}</span><button class="x" data-vx aria-label="Fechar">✕</button></h3>
   <div class="vv-fotoin"><div class="pv" id="vvPv">${foto?`<img src="${foto}" alt="">`:SV('car',1.5)}</div><div><button type="button" class="btn sec2" id="vvFoto">${SV('camera')} ${foto?'Trocar foto':'Adicionar foto'}</button>${foto?'<button type="button" class="v2back" id="vvFotoX" style="margin:6px 0 0">Tirar a foto</button>':''}</div></div>
@@ -4046,8 +4102,24 @@ function editarVeic(id){
   <label>Odômetro atual (km)</label><input id="vvO" inputmode="numeric" value="${kmFmt(ant?odoAtual(ant):0)}" placeholder="0" autocomplete="off">
   <div class="two"><div><label>Mês do IPVA</label><select id="vvIp">${mesOpts(ant?.ipvaMes)}</select></div><div><label>Mês do licenciamento</label><select id="vvLc">${mesOpts(ant?.licMes)}</select></div></div>
   <div class="two"><div><label>Seguradora</label><input id="vvSg" maxlength="40" value="${esc(ant?.seguradora||'')}" placeholder="Opcional" autocomplete="off"></div><div><label>Seguro até</label><input id="vvSf" type="month" value="${esc(ant?.seguroFim||'')}"></div></div>
+  <div class="vg-lab" style="margin-top:16px">Situação do veículo</div><div class="v2chips" id="vvF">${[['quitado','Quitado'],['fin','Financiado'],['cons','Consórcio']].map(([k,n])=>`<button type="button" class="v2chip ${k===fmodo?'on':''}" data-vvf="${k}">${n}</button>`).join('')}</div>
+  <div id="vvFin" ${fmodo==='fin'||fmodo==='cons'?'':'hidden'}>
+    <label id="vvInstL">${fmodo==='cons'?'Administradora':'Banco ou financeira'}</label><input id="vvInst" maxlength="40" value="${esc(ant?.fin?.inst||'')}" placeholder="Opcional" autocomplete="off">
+    <div class="two"><div><label>Valor da parcela (R$)</label><input id="vvPc" inputmode="numeric" value="${esc(ant?.fin?.parcela?centFmt(+ant.fin.parcela):'')}" placeholder="0,00" autocomplete="off"></div><div><label>Total de parcelas</label><input id="vvPt" inputmode="numeric" value="${esc(ant?.fin?.total||'')}" placeholder="48" autocomplete="off"></div></div>
+    ${serie0?`<div class="vh-nota" style="margin:8px 2px 0">As parcelas já estão ligadas a este veículo: pagas e restantes são contadas pelos lançamentos do Meu Dinheiro.</div>`:`
+    <div class="two"><div><label>Parcela atual (a próxima a pagar)</label><input id="vvPa" inputmode="numeric" value="${(()=>{const F=ant&&finManual(ant);return F?Math.min(F.tot,F.pagas+1):''})()}" placeholder="13" autocomplete="off"></div><div><label>Vencimento dela</label><input id="vvPd" type="date" value="${esc(ant?.fin?.venc?(()=>{const f=ant.fin,adv=f.ref?Math.max(0,ymDiff(f.ref,ym(todayStr()))):0;return addMonths(f.venc,adv)})():'')}"></div></div>
+    <div class="vh-nota" id="vvFH" style="margin:8px 2px 0"></div>
+    <button type="button" class="vf-sw ${ant?'':'on'}" id="vvCria"><span>Criar as parcelas que faltam no Meu Dinheiro</span><span class="sw2"><i></i></span></button>
+    <div id="vvCriaC"><label>Pagar com</label><select id="vvConta">${contaOpts(contaPadrao())}</select></div>
+    <div class="vh-nota" style="margin:8px 2px 0">Já lança essas parcelas no Meu Dinheiro? Deixe desligado e use “Vincular parcelas do Meu Dinheiro” na tela do veículo.</div>`}
+  </div>
   <div class="actions">${ant?'<button type="button" class="btn del" id="vvDel">Excluir</button>':''}<button type="button" class="btn sec2" data-vx>Cancelar</button><button type="button" class="btn" id="vvSave">Salvar</button></div>`;
   const $=q=>sh.querySelector(q);mascara($('#vvO'),'km');
+  if($('#vvPc'))mascara($('#vvPc'),'cent');['#vvPt','#vvPa'].forEach(q=>{const i=$(q);if(i)i.addEventListener('input',()=>{i.value=dig(i.value).slice(0,3)})});
+  const finH=()=>{const h=$('#vvFH');if(!h)return;const P=centNum($('#vvPc').value),T=+dig($('#vvPt').value),A=+dig($('#vvPa').value);
+    if(!(P&&T&&A)){h.textContent='';return}if(A>T){h.textContent='A parcela atual não pode ser maior que o total.';return}const f=T-A+1;h.textContent=`Faltam ${f} parcela${f>1?'s':''}, ${brl(f*P)} a pagar. Já pagas: ${A-1}.`};
+  ['#vvPc','#vvPt','#vvPa'].forEach(q=>{const i=$(q);if(i)i.addEventListener('input',finH)});finH();
+  const swC=$('#vvCria');if(swC){const up=()=>{$('#vvCriaC').hidden=!swC.classList.contains('on')};swC.onclick=()=>{swC.classList.toggle('on');up()};up()}
   const dica=()=>{const a=$('#vvA').value.trim();if(!a){$('#vvAH').textContent='';return}
     const outro=VS().find(x=>x.id!==ant?.id&&K(x.apelido)===K(a));if(outro){$('#vvAH').textContent='Já existe um veículo com esse apelido.';return}
     if(TIPOS.some(t=>K(t[1])===K(a))){$('#vvAH').textContent='Esse nome é um tipo de gasto. Escolha outro apelido.';return}
@@ -4056,9 +4128,10 @@ function editarVeic(id){
   $('#vvA').addEventListener('input',dica);dica();
   sh.addEventListener('click',e=>{
     const t=e.target.closest('[data-vvt]');if(t){tipo=t.dataset.vvt;sh.querySelectorAll('[data-vvt]').forEach(x=>x.classList.toggle('on',x===t));return}
+    const ff=e.target.closest('[data-vvf]');if(ff){fmodo=ff.dataset.vvf;sh.querySelectorAll('[data-vvf]').forEach(x=>x.classList.toggle('on',x===ff));$('#vvFin').hidden=fmodo==='quitado';$('#vvInstL').textContent=fmodo==='cons'?'Administradora':'Banco ou financeira';return}
     const c=e.target.closest('[data-vvc]');if(c){comb=c.dataset.vvc;sh.querySelectorAll('[data-vvc]').forEach(x=>x.classList.toggle('on',x===c));return}
-    if(e.target.closest('#vvFoto')){escolherFoto(d=>{foto=d;$('#vvPv').innerHTML=`<img src="${d}" alt="">`});return}
-    if(e.target.closest('#vvFotoX')){foto=null;$('#vvPv').innerHTML=SV('car',1.5);e.target.remove();return}
+    if(e.target.closest('#vvFoto')){escolherFoto(d=>{foto=d;$('#vvPc').innerHTML=`<img src="${d}" alt="">`});return}
+    if(e.target.closest('#vvFotoX')){foto=null;$('#vvPc').innerHTML=SV('car',1.5);e.target.remove();return}
     if(e.target.closest('#vvDel')){excluirVeic(ant,ov);return}
   });
   $('#vvSave').onclick=async()=>{
@@ -4070,11 +4143,23 @@ function editarVeic(id){
     const novo={...(ant||{}),id:ant?.id||('v'+Date.now().toString(36)),apelido:apC,tipo,modelo:$('#vvM').value.trim(),ano:dig($('#vvAno').value).slice(0,4),placa:$('#vvP').value.trim().toUpperCase(),comb,
       ipvaMes:+$('#vvIp').value||null,licMes:+$('#vvLc').value||null,seguradora:$('#vvSg').value.trim(),seguroFim:$('#vvSf').value||null,criado:ant?.criado||Date.now()};
     if(odo&&(!ant||odo!==odoAtual(ant))){novo.odo=odo;novo.odoEm=todayStr()}else if(!ant){novo.odo=odo||0}
+    let criar=null;
+    if(fmodo==='quitado'){novo.fin={modo:'quitado'}}
+    else{const P=centNum($('#vvPc').value),T=+dig($('#vvPt').value),A=$('#vvPa')?+dig($('#vvPa').value):0,Vd=$('#vvPd')?$('#vvPd').value:'';
+      if(A&&T&&A>T){toast('A parcela atual não pode ser maior que o total');return}
+      novo.fin={...(ant?.fin||{}),modo:fmodo,inst:$('#vvInst').value.trim(),parcela:P||null,total:T||null};
+      if(!serie0){novo.fin.atual=A||null;novo.fin.atualHoje=A||null;novo.fin.venc=Vd||null;novo.fin.ref=Vd?ym(Vd):(A?ym(todayStr()):null)}
+      if($('#vvCria')&&$('#vvCria').classList.contains('on')){if(!(P&&T&&A&&Vd)){toast('Para criar as parcelas, preencha valor, total, parcela atual e vencimento');return}criar={P,T,A,Vd,conta:$('#vvConta').value}}}
     const b=$('#vvSave');b.disabled=true;b.textContent='Salvando…';
     try{
       const lista=VS().filter(x=>x.id!==novo.id);const i=ant?VS().findIndex(x=>x.id===ant.id):-1;if(i>=0)lista.splice(i,0,novo);else lista.push(novo);
       CFG.veiculos=lista;const fs={...(CFG.veicFotos||{})};if(foto)fs[novo.id]=foto;else delete fs[novo.id];CFG.veicFotos=fs;
       await salvarCfg();
+      if(criar){const T_=TP(fmodo),cat=catCanon(T_[1]),g='g'+Date.now().toString(36),sel=criar.conta,card=sel.startsWith('card:')?cartaoById(sel.slice(5)):null;
+        const items=[];for(let i=criar.A;i<=criar.T;i++){let it={desc:`${T_[1]} ${apC}${novo.fin.inst?' · '+novo.fin.inst:''}`,valor:criar.P,tipo:'d',cat,tags:[apC],conta:card?card.nome:sel,parc:i,tot:criar.T,fixa:false,grupo:g,criado:Date.now(),d:addMonths(criar.Vd,i-criar.A),status:'pendente',veic:novo.id,vtipo:fmodo};
+          if(card){const fat=faturaDe(card,it.d);it={...it,cartao:card.id,dc:it.d,fatura:fat,d:vencDe(card,fat)}}items.push(it)}
+        SALVANDO++;try{for(const it of items)await db.collection('tx').doc().set(it)}finally{SALVANDO--;extRun=Date.now()}
+        CFG.veiculos=VS().map(x=>x.id===novo.id?{...x,fin:{...x.fin,grupo:g}}:x);await salvarCfg();toast(`${items.length} parcelas criadas no Meu Dinheiro`)}
       if(ant&&K(ant.apelido)!==K(apC)){
         const alvo=TX.filter(t=>t.veic===ant.id||(!t.veic&&t.tipo==='d'&&catsDe(t).some(c=>K(c)===K(ant.apelido))));
         SALVANDO++;try{for(const t of alvo){const cs=catsDe(t).map(c=>K(c)===K(ant.apelido)?apC:c);const cat=cs[0]||'',tags=cs.slice(1);if(!cs.some(c=>K(c)===K(apC)))tags.push(apC);
@@ -4112,6 +4197,7 @@ document.getElementById('view').addEventListener('click',e=>{
   if(e.target.closest('[data-vhome]')){state.tab='veic';render();window.scrollTo(0,0);return}
   const s=e.target.closest('[data-vs]');if(s){state.veicSel=s.dataset.vs;render();return}
   if(e.target.closest('[data-vn]')){editarVeic(null);return}
+  const fl=e.target.closest('[data-vfl]');if(fl){const v=vById(fl.dataset.vfl);if(v)vincularParcelas(v);return}
   const ed=e.target.closest('[data-ve]');if(ed){editarVeic(ed.dataset.ve);return}
   const a=e.target.closest('[data-va]');if(a){state.veicAba=a.dataset.va;render();return}
   const km=e.target.closest('[data-vkm]');if(km){const v=vById(km.dataset.vkm);if(v)atualizarKm(v);return}
