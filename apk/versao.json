@@ -1,13 +1,13 @@
 {
-  "versao": "3.0.6",
-  "codigo": 36,
+  "versao": "3.0.7",
+  "codigo": 37,
   "data": "2027-01-01",
-  "url": "https://meudinheiro.dev.br/apk/MeuDinheiro-3.0.6.apk",
-  "banner": "https://meudinheiro.dev.br/apk/banners/3.0.6.jpg",
+  "url": "https://meudinheiro.dev.br/apk/MeuDinheiro-3.0.7.apk",
+  "banner": "https://meudinheiro.dev.br/apk/banners/3.0.7.jpg",
   "novidades": [
-    "Parcela dividida: informe sua parte no financiamento ou consórcio",
-    "Financiamento e consórcio no veículo, com vínculo das parcelas já lançadas",
-    "Preço do litro e posto no abastecimento",
-    "O aviso de nova versão passa a mostrar a imagem das novidades"
+    "Editar o veículo mais fácil: o botão Editar agora fica no cartão do veículo, ao lado da placa. Dá para corrigir tipo (carro ou moto), apelido, modelo, placa, odômetro, vencimentos e financiamento.",
+    "Todos os veículos na tela inicial: com mais de um veículo, cada um ganha seu card com foto, gasto do mês, consumo, odômetro e parcelas. Com dois, aparecem lado a lado; com mais, é só deslizar.",
+    "Categorias criadas sozinhas: ao cadastrar ou editar um veículo, as categorias dele (nome do veículo, Combustível, Manutenção, IPVA, Seguro e outras) passam a aparecer na hora de lançar contas. As que já existem não são duplicadas, e se você trocar o nome do veículo, só o nome da categoria muda; os valores continuam os mesmos.",
+    "Ajustes: moto ganhou ícone próprio, e a situação do veículo só é salva quando você escolhe uma."
   ]
 }
