@@ -2886,6 +2886,8 @@ async function estenderFixas(){
 }
 // ---------- novidades por versão
 const NOVIDADES=[
+  {v:'3.0.2',data:'01/01/2027',itens:[
+    ['🚀','<b>Convite na tela inicial</b>: um cartão chama para cadastrar o primeiro veículo. Não vai usar? Toque no ✕ e ele some; dá para cadastrar depois em Mais → Meus Veículos.']]},
   {v:'3.0.1',data:'01/01/2027',itens:[
     ['🧪','<b>Meus Veículos em beta</b>: a área está em fase de testes. Se algo parecer errado, avise o desenvolvedor.']]},
   {v:'3.0.0',data:'01/01/2027',itens:[
@@ -3036,7 +3038,7 @@ function checarNovidades(){
   setTimeout(()=>abrirNovidades(vista||NOVIDADES[1]?.v),600);
 }
 // ---------- sobre
-const APP_VER='3.0.1',APP_VERSAO=APP_VER;{const vt=document.getElementById('verTag');if(vt)vt.textContent='v'+APP_VER;document.querySelectorAll('.vtxt').forEach(x=>x.textContent=APP_VERSAO)}
+const APP_VER='3.0.2',APP_VERSAO=APP_VER;{const vt=document.getElementById('verTag');if(vt)vt.textContent='v'+APP_VER;document.querySelectorAll('.vtxt').forEach(x=>x.textContent=APP_VERSAO)}
 function abrirSobre(){Testers.atualizar();
   document.querySelectorAll('.ov.sobre-ov').forEach(x=>x.remove());
   const ov=document.createElement('div');ov.className='ov ov2 open sobre-ov';
@@ -3721,6 +3723,7 @@ try{render()}catch(e){console.error(e)}
 
 <style id="veic-css">
 .vbeta{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:var(--accent);color:var(--on-accent,#fff);vertical-align:middle;margin-left:8px;line-height:1.2}.v2tit .vbeta{font-size:12px;position:relative;top:-3px}.vh-betah{font-size:12.5px;color:var(--muted);margin:-6px 2px 12px;line-height:1.45}
+.vh-cta2{cursor:pointer}.vh-cta2 .vx{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--field);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}.vh-cta{position:relative;display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:14px 48px 14px 14px;border-radius:20px;border:1.5px dashed var(--fld-brd);background:var(--card)}.vh-cta .ic{width:46px;height:46px;border-radius:14px;background:var(--accent);color:var(--on-accent,#fff);display:flex;align-items:center;justify-content:center;flex:none}.vh-cta .ic svg{width:24px;height:24px}.vh-cta b{display:block;font-size:15px}.vh-cta small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.4}.vh-cta .go{margin-top:8px;padding:8px 14px;min-height:40px;font-size:13.5px}.vh-cta .x{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:0;background:var(--field);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer}
 .vh-chips{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}
 .vh-chips::-webkit-scrollbar{display:none}
 .vh-chips .v2chip{flex:none}
@@ -4085,6 +4088,9 @@ function atualizarKm(v){
 
 // ---------- cliques da tela
 document.getElementById('view').addEventListener('click',e=>{
+  if(e.target.closest('[data-vctax]')){try{localStorage.setItem('md_veic_cta_x','1')}catch{}const c=e.target.closest('.vh-cta2');if(c)c.remove();
+    toastAcao('Se mudar de ideia: Mais → Meus Veículos','Ok',()=>{},6000);return}
+  if(e.target.closest('[data-vcta]')){editarVeic(null);return}
   if(state.tab!=='veic'&&!e.target.closest('[data-vhome]'))return;
   if(e.target.closest('[data-vhome]')){state.tab='veic';render();window.scrollTo(0,0);return}
   const s=e.target.closest('[data-vs]');if(s){state.veicSel=s.dataset.vs;render();return}
@@ -4128,6 +4134,7 @@ window.VEIC_X=function(){const sh=document.getElementById('sheet');if(!sh)return
   out.odo=O||null;return out};
 const _of=openForm;window.openForm=openForm=function(t,...a){const r=_of(t,...a);try{ligaForm(t)}catch(e){console.error(e)}return r};
 
+function poeNaHome(v,el){const g=v.querySelector(':scope>.grid');if(g){g.after(el);return}const mb=v.querySelector(':scope>.monthbar');if(mb){mb.after(el);return}v.prepend(el)}
 // ---------- render, atalho na tela inicial, menu Mais e endereço /meus-veiculos
 const _r=render;
 window.render=render=function(){
@@ -4140,7 +4147,11 @@ window.render=render=function(){
     const m=txV(a).filter(t=>ym(dDe(t))===k).reduce((s,t)=>s+t.valor,0);
     const b=document.createElement('button');b.className='vh-home';b.dataset.vhome='1';
     b.innerHTML=`<span class="ic">${SV('car')}</span><span><b>Meus Veículos<span class="vbeta">Beta</span></b><small>${esc(a.apelido)}${c.media?' · '+fmtN(c.media)+' km/L':''} · ${brl(m)} em ${MESES[+k.slice(5,7)-1]}${VS().length>1?' · +'+(VS().length-1):''}</small></span><span class="ch">${SV('right')}</span>`;
-    const sec=v.querySelector('.sec');if(sec)sec.before(b);else v.appendChild(b)}
+    poeNaHome(v,b)}
+  let ctaX=false;try{ctaX=!!localStorage.getItem('md_veic_cta_x')}catch{}
+  if(state.tab==='mes'&&!VS().length&&!ctaX&&!v.querySelector('.vh-home')){const d=document.createElement('div');d.className='vh-home vh-cta2';d.dataset.vcta='1';d.setAttribute('role','button');d.tabIndex=0;
+    d.innerHTML=`<span class="ic">${SV('car')}</span><span><b>Meus Veículos<span class="vbeta">Beta</span></b><small>Cadastre seu primeiro veículo e comece a gestão dele</small></span><button type="button" class="vx" data-vctax="1" aria-label="Fechar">✕</button>`;
+    poeNaHome(v,d)}
   if(state.tab==='mais'){const l=v.querySelector('.v2list');if(l&&!l.querySelector('[data-vhome]')){const b=document.createElement('button');b.className='v2li';b.dataset.vhome='1';
     b.innerHTML=`<span class="ic">${window.V2IC('car')}</span><span><b>Meus Veículos<span class="vbeta">Beta</span></b><small>Combustível, manutenção, IPVA e consumo</small></span><span class="ch">${window.V2IC('right')}</span>`;l.prepend(b)}}
 };
