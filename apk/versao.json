@@ -1,12 +1,13 @@
 {
-  "versao": "3.0.3",
-  "codigo": 33,
+  "versao": "3.0.6",
+  "codigo": 36,
   "data": "2027-01-01",
-  "url": "https://meudinheiro.dev.br/apk/MeuDinheiro-3.0.3.apk",
-  "banner": "https://meudinheiro.dev.br/apk/banners/3.0.3.jpg",
+  "url": "https://meudinheiro.dev.br/apk/MeuDinheiro-3.0.6.apk",
+  "banner": "https://meudinheiro.dev.br/apk/banners/3.0.6.jpg",
   "novidades": [
-    "Nova área Meus Veículos (beta): consumo, custo por km e vencimentos",
-    "Abastecimento com preço do litro e posto, com sugestão dos últimos postos",
-    "Tudo integrado ao Meu Dinheiro, com a categoria do tipo e a do veículo"
+    "Parcela dividida: informe sua parte no financiamento ou consórcio",
+    "Financiamento e consórcio no veículo, com vínculo das parcelas já lançadas",
+    "Preço do litro e posto no abastecimento",
+    "O aviso de nova versão passa a mostrar a imagem das novidades"
   ]
 }
