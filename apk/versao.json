@@ -1,11 +1,11 @@
 {
-  "versao": "3.0.0",
-  "codigo": 30,
+  "versao": "3.0.1",
+  "codigo": 31,
   "data": "2027-01-01",
-  "url": "https://meudinheiro.dev.br/apk/MeuDinheiro-3.0.0.apk",
+  "url": "https://meudinheiro.dev.br/apk/MeuDinheiro-3.0.1.apk",
   "banner": "https://meudinheiro.dev.br/apk/banners/3.0.jpg",
   "novidades": [
-    "Nova área Meus Veículos: carro e moto com consumo, custo por km e vencimentos",
+    "Nova área Meus Veículos (beta): carro e moto com consumo, custo por km e vencimentos",
     "Gasto do veículo com teclado próprio, litros e odômetro",
     "Tudo integrado ao Meu Dinheiro, com a categoria do tipo e a do veículo"
   ]

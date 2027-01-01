@@ -2886,8 +2886,10 @@ async function estenderFixas(){
 }
 // ---------- novidades por versão
 const NOVIDADES=[
+  {v:'3.0.1',data:'01/01/2027',itens:[
+    ['🧪','<b>Meus Veículos em beta</b>: a área está em fase de testes. Se algo parecer errado, avise o desenvolvedor.']]},
   {v:'3.0.0',data:'01/01/2027',itens:[
-    ['🚀','<b>Meus Veículos</b>: uma área nova para o carro, a moto ou outro veículo. Fica em Mais → Meus Veículos, no atalho da tela inicial e em meudinheiro.dev.br/meus-veiculos.'],
+    ['🚀','<b>Meus Veículos (beta)</b>: uma área nova para o carro, a moto ou outro veículo. Fica em Mais → Meus Veículos, no atalho da tela inicial e em meudinheiro.dev.br/meus-veiculos.'],
     ['📊','<b>Tudo de um veículo num lugar</b>: foto, placa, odômetro, consumo médio, custo por km, gasto do mês e do ano, vencimentos de IPVA, licenciamento e seguro.'],
     ['🧾','<b>Gasto com teclado próprio</b>: toque em Abastecer ou Outro gasto, escolha o tipo e digite o valor sem vírgula. No abastecimento, informe litros e odômetro.'],
     ['📏','<b>Consumo pelo tanque cheio</b>: o app calcula o km/L entre dois tanques cheios. Abastecimento parcial entra no gasto e o consumo fecha no próximo cheio.'],
@@ -3034,7 +3036,7 @@ function checarNovidades(){
   setTimeout(()=>abrirNovidades(vista||NOVIDADES[1]?.v),600);
 }
 // ---------- sobre
-const APP_VER='3.0.0',APP_VERSAO=APP_VER;{const vt=document.getElementById('verTag');if(vt)vt.textContent='v'+APP_VER;document.querySelectorAll('.vtxt').forEach(x=>x.textContent=APP_VERSAO)}
+const APP_VER='3.0.1',APP_VERSAO=APP_VER;{const vt=document.getElementById('verTag');if(vt)vt.textContent='v'+APP_VER;document.querySelectorAll('.vtxt').forEach(x=>x.textContent=APP_VERSAO)}
 function abrirSobre(){Testers.atualizar();
   document.querySelectorAll('.ov.sobre-ov').forEach(x=>x.remove());
   const ov=document.createElement('div');ov.className='ov ov2 open sobre-ov';
@@ -3718,6 +3720,7 @@ try{render()}catch(e){console.error(e)}
 </script>
 
 <style id="veic-css">
+.vbeta{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:var(--accent);color:var(--on-accent,#fff);vertical-align:middle;margin-left:8px;line-height:1.2}.v2tit .vbeta{font-size:12px;position:relative;top:-3px}.vh-betah{font-size:12.5px;color:var(--muted);margin:-6px 2px 12px;line-height:1.45}
 .vh-chips{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}
 .vh-chips::-webkit-scrollbar{display:none}
 .vh-chips .v2chip{flex:none}
@@ -3871,7 +3874,7 @@ function linhaGasto(t,ex){const T=TP(vtipoDe(t));
   return `<button type="button" class="vh-row" data-vt="${t.id}"><span class="ic">${SV(T[2])}</span><span class="tx"><b>${esc(t.desc||T[1])}</b><small>${fmtD(dDe(t))}${ex?' · '+ex:''}${t.status!=='pago'?' · pendente':''}</small></span><span class="vl neg">- ${brl(t.valor)}</span></button>`}
 function renderVeic(v){
   const L=VS();
-  if(!L.length){v.innerHTML=`<button class="v2back" data-v2go="mais">${SV('left')}Mais</button><div class="v2tit">Meus Veículos</div><div class="vh-vazio"><div class="big">${SV('car',1.6)}</div><b style="font-size:17px">Cadastre seu primeiro veículo</b>
+  if(!L.length){v.innerHTML=`<button class="v2back" data-v2go="mais">${SV('left')}Mais</button><div class="v2tit">Meus Veículos<span class="vbeta">Beta</span></div><div class="vh-betah">Em fase de testes: se algo parecer errado, avise o desenvolvedor.</div><div class="vh-vazio"><div class="big">${SV('car',1.6)}</div><b style="font-size:17px">Cadastre seu primeiro veículo</b>
     <p>Controle combustível, manutenção, IPVA, seguro e outros gastos do carro ou da moto, com consumo médio pelo odômetro. Tudo que você lançar aqui entra também no Meu Dinheiro, com a categoria do tipo de gasto e a do veículo.</p>
     <button class="btn" data-vn="1">Cadastrar veículo</button></div>`;return}
   const a=veicAtual();state.veicSel=a.id;
@@ -3917,7 +3920,7 @@ function renderVeic(v){
       :`<div class="vh-list"><div class="vh-row"><span class="tx"><small>Nenhum gasto deste veículo ainda.</small></span></div></div>`;
     corpo+=`<div class="vh-nota">Aqui aparecem os lançamentos com a categoria “${esc(a.apelido)}”. Tocar num gasto abre a edição, a mesma do Meu Dinheiro.</div>`;
   }
-  v.innerHTML=`<button class="v2back" data-v2go="mais">${SV('left')}Mais</button><div class="v2tit">Meus Veículos</div><div class="vh-chips">${chips}</div>${hero}${abas}${corpo}`;
+  v.innerHTML=`<button class="v2back" data-v2go="mais">${SV('left')}Mais</button><div class="v2tit">Meus Veículos<span class="vbeta">Beta</span></div><div class="vh-betah">Em fase de testes: se algo parecer errado, avise o desenvolvedor.</div><div class="vh-chips">${chips}</div>${hero}${abas}${corpo}`;
 }
 
 // ---------- folha própria
@@ -4136,10 +4139,10 @@ window.render=render=function(){
   if(state.tab==='mes'&&VS().length&&!v.querySelector('.vh-home')){const a=VS().find(x=>x.id===state.veicSel)||VS()[0],c=consumo(a),k=ym(todayStr());
     const m=txV(a).filter(t=>ym(dDe(t))===k).reduce((s,t)=>s+t.valor,0);
     const b=document.createElement('button');b.className='vh-home';b.dataset.vhome='1';
-    b.innerHTML=`<span class="ic">${SV('car')}</span><span><b>Meus Veículos</b><small>${esc(a.apelido)}${c.media?' · '+fmtN(c.media)+' km/L':''} · ${brl(m)} em ${MESES[+k.slice(5,7)-1]}${VS().length>1?' · +'+(VS().length-1):''}</small></span><span class="ch">${SV('right')}</span>`;
+    b.innerHTML=`<span class="ic">${SV('car')}</span><span><b>Meus Veículos<span class="vbeta">Beta</span></b><small>${esc(a.apelido)}${c.media?' · '+fmtN(c.media)+' km/L':''} · ${brl(m)} em ${MESES[+k.slice(5,7)-1]}${VS().length>1?' · +'+(VS().length-1):''}</small></span><span class="ch">${SV('right')}</span>`;
     const sec=v.querySelector('.sec');if(sec)sec.before(b);else v.appendChild(b)}
   if(state.tab==='mais'){const l=v.querySelector('.v2list');if(l&&!l.querySelector('[data-vhome]')){const b=document.createElement('button');b.className='v2li';b.dataset.vhome='1';
-    b.innerHTML=`<span class="ic">${window.V2IC('car')}</span><span><b>Meus Veículos</b><small>Combustível, manutenção, IPVA e consumo</small></span><span class="ch">${window.V2IC('right')}</span>`;l.prepend(b)}}
+    b.innerHTML=`<span class="ic">${window.V2IC('car')}</span><span><b>Meus Veículos<span class="vbeta">Beta</span></b><small>Combustível, manutenção, IPVA e consumo</small></span><span class="ch">${window.V2IC('right')}</span>`;l.prepend(b)}}
 };
 try{const q=new URLSearchParams(location.search);if(q.get('tela')==='veiculos'||location.hash==='#veiculos'){state.tab='veic';try{history.replaceState(null,'',location.pathname)}catch{}}}catch{}
 document.addEventListener('click',e=>{if(state.tab==='mais'&&e.target.closest('#view [data-vhome]')){e.stopImmediatePropagation();state.tab='veic';render();window.scrollTo(0,0)}},true);
